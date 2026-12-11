@@ -1,0 +1,22 @@
+#!name = 南方航空签到
+#!desc = 天天签到 + 里程奖励 · 纯 HTTP 无需 MITM · 支持多账号
+#!author = lyaxjt0420
+#!homepage = https://github.com/lyaxjt0420/loon-scripts
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-11
+#!tag = 签到,南航
+#!type = normal
+
+[Argument]
+
+ck = input,"",type=string,tag=登录凭证,desc=抓包取 cs1246643sso 的值；多个账号用竖线 | 分隔
+mode = select,"all","sign","probe",type=string,tag=运行模式,desc=probe 只体检不签到
+force = switch,false,type=boolean,tag=忽略签到时间窗,desc=活动 08:00 才开放 一般不用打开
+notify = switch,true,type=boolean,tag=推送通知
+enabled = switch,true,type=boolean,tag=启用任务
+cronExpression = input,"22 8 * * *",type=string,tag=执行时间,desc=建议排在 08:00 之后
+
+[Script]
+
+cron ${cronExpression} then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/csair_signin_loon.js", {${ck}, ${mode}, ${force}, ${notify}}) with enable=${enabled}, timeout=300, tag="南方航空签到"

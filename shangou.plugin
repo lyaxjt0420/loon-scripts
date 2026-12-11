@@ -1,0 +1,18 @@
+#!name = 淘宝闪购
+#!desc = 免单签到 + 抽免单 + 幸运星 + 任务领奖 · 自动抓 CK
+#!author = lyaxjt0420
+#!homepage = https://github.com/lyaxjt0420/loon-scripts
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-11
+#!tag = 签到,闪购
+#!type = normal
+
+[Script]
+
+cron "20 9 * * *" then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/shangou.js") with tag="淘宝闪购", timeout=300
+response if ${url} ~= /^https?:\/\/(waimai-guide\.ele\.me|h5\.ele\.me)\//i then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/shangouck.js") with tag="闪购CK", timeout=20
+
+[Mitm]
+
+hostname = %APPEND% waimai-guide.ele.me, h5.ele.me

@@ -16,6 +16,25 @@
 
 ---
 
+## 插件安装（推荐）
+
+一条链接同时带上「脚本 + 抓 CK 规则 + MITM 域名」，不用手抄配置：
+
+| 插件 | 地址 |
+| --- | --- |
+| 南方航空 | `https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/csair.plugin` |
+| 淘宝闪购 | `https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/shangou.plugin` |
+| 酷狗概念版 | `https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/kugou.plugin` |
+| 顾家家居 | `https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/gjjj.plugin` |
+
+Loon → 配置 → 插件 → 添加 → 粘贴链接 → 保存。
+
+装完插件**仍然要触发一次抓 CK**：开着插件去 App 里滑一下对应页面，持久存储里出现 `xxx_ck` 之后，定时任务才有凭证可用。
+
+> 国内访问慢就把 `raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/` 换成 `cdn.jsdelivr.net/gh/lyaxjt0420/loon-scripts@main/`。
+
+---
+
 ## 脚本清单
 
 | 脚本 | 用途 | 类型 | 默认时间 | 存储 key |
@@ -282,7 +301,10 @@ loon-scripts/
 ├── gjjj.js               # 顾家家居 主脚本
 ├── gjjjck.js             # 顾家 抓 CK
 ├── csair_signin_loon.js  # 南方航空 主脚本（Loon 专用）
-├── csair.plugin          # 南方航空 Loon 插件（带参数表单）
+├── csair.plugin          # 插件：南航
+├── shangou.plugin        # 插件：淘宝闪购
+├── kugou.plugin          # 插件：酷狗概念版
+├── gjjj.plugin           # 插件：顾家家居
 └── README.md
 ```
 

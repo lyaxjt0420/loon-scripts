@@ -29,6 +29,8 @@
 
 Loon → 配置 → 插件 → 添加 → 粘贴链接 → 保存。
 
+插件里已经写好了 MITM 域名与抓 CK 规则，装完打开对应 App 滑一下就能拿到凭证。**证书要装并且要在「证书信任设置」里打开开关，否则抓不到任何东西。**
+
 装完插件**仍然要触发一次抓 CK**：开着插件去 App 里滑一下对应页面，持久存储里出现 `xxx_ck` 之后，定时任务才有凭证可用。
 
 > 国内访问慢就把 `raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/` 换成 `cdn.jsdelivr.net/gh/lyaxjt0420/loon-scripts@main/`。
@@ -46,6 +48,7 @@ Loon → 配置 → 插件 → 添加 → 粘贴链接 → 保存。
 | `kugouck.js` | 抓酷狗 CK（userid/token/mid/dfid） | http-response | 手动触发 | 写入 `kugou_ck` |
 | `gjjjck.js` | 抓顾家 openid/unionid + 手机号 | http-request | 手动触发 | 写入 `gjjj_ck` |
 | `csair_signin_loon.js` | 南方航空：天天签到 + 里程奖励（Loon 专用版） | cron | `22 8 * * *` | `csair_ck` / `csair_account` |
+| `csairck.js` | 抓南航 CK（`cs1246643sso`，顺带记 openId/unionId） | http-request | 自动触发 | 写入 `csair_ck` |
 
 ---
 
@@ -209,8 +212,24 @@ cron "22 8 * * *" then script("https://raw.githubusercontent.com/lyaxjt0420/loon
 
 ### 凭证怎么来
 
-**通道 A（推荐）**：抓包里取 `cs1246643sso` 的值，填进 `csair_ck` 或插件「登录凭证」。
-**通道 B**：`手机号#密码#openId#unionId[#sessionid]` 填 `csair_account`，需要 sessionid 才能登录。
+**插件装好后全程不用手抄。** 装 `csair.plugin` → 打开微信南航小程序，进「我的」或「签到」点一下 → `csairck.js` 自动把 `cs1246643sso` 写进 `csair_ck` 并推一条通知。
+
+抓取规则（不走插件时自己加）：
+
+```ini
+[Script]
+request if ${url} ~= /^https?:\/\/wxapi\.csair\.com\//i then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/csairck.js") with tag="南航CK抓取", requires_body=true
+
+[Mitm]
+hostname = %APPEND% wxapi.csair.com
+```
+
+注意 **签到本身不需要 MITM，只有抓凭证才需要**——不想要证书可以把这条规则关掉，手填凭证一样能跑。
+
+不想用自动抓的话：
+
+**通道 A（手动）**：抓包里取 `cs1246643sso` 的值，填进 `csair_ck` 或插件「登录凭证」。整段 `cs1246643sso=xxx; TOKEN=yyy` 粘进去也行，脚本会自己提取。
+**通道 B**：`手机号#密码#openId#unionId[#sessionid]` 填 `csair_account`，需要 sessionid 才能登录。`csairck.js` 会在抓到 `memberLogin` 请求时顺手记下 `openId` / `unionId`，存在 `csair_openid` / `csair_unionid`，填通道 B 时直接抄。
 
 两者都配时 **CK 优先**；CK 失效且账号资料齐全，会自动重新登录兜底。登录成功会把 token 存进 `csair_token_cache`，之后优先用缓存。
 
@@ -301,6 +320,7 @@ loon-scripts/
 ├── gjjj.js               # 顾家家居 主脚本
 ├── gjjjck.js             # 顾家 抓 CK
 ├── csair_signin_loon.js  # 南方航空 主脚本（Loon 专用）
+├── csairck.js            # 南方航空 抓 CK
 ├── csair.plugin          # 插件：南航
 ├── shangou.plugin        # 插件：淘宝闪购
 ├── kugou.plugin          # 插件：酷狗概念版
@@ -332,5 +352,6 @@ loon-scripts/
 
 ## 更新记录
 
+- **2026-12-11**　新增 `csairck.js`（南航自动抓 CK），`csair.plugin` 补上 MITM 与抓取规则，四个脚本的凭证获取方式统一
 - **2026-12-11**　新增 `csair_signin_loon.js`（南航签到）与 `csair.plugin`；全部脚本改用 Loon 原生语法
 - **2026-12-11**　README 全面重写：补一键配置、插件安装、语法对照、常见问题

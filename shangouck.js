@@ -6,7 +6,7 @@
              多账号按 cookie 里的 unb 去重，新账号换行追加。
 
 [Script]
-闪购CK = type=http-response, pattern=^https?:\/\/(waimai-guide\.ele\.me|h5\.ele\.me)\/, requires-body=true, max-size=0, timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/shangouck
+闪购CK = type=http-response, pattern=^https?:\/\/(waimai-guide\.ele\.me|h5\.ele\.me)\/, requires-body=true, max-size=0, timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/shangouck.js
 
 [MITM]
 hostname = %APPEND% waimai-guide.ele.me, h5.ele.me

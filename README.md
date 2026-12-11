@@ -44,7 +44,7 @@
 
 ```
 [Script]
-酷狗CK = type=http-response, pattern=^https?:\/\/gateway\.kugou\.com\/, requires-body=true, max-size=0, timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/kugouck
+酷狗CK = type=http-response, pattern=^https?:\/\/gateway\.kugou\.com\/, requires-body=true, max-size=0, timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/kugouck.js
 
 [MITM]
 hostname = %APPEND% gateway.kugou.com
@@ -54,7 +54,7 @@ hostname = %APPEND% gateway.kugou.com
 
 ```
 [Script]
-闪购CK = type=http-response, pattern=^https?:\/\/(waimai-guide\.ele\.me|h5\.ele\.me)\/, requires-body=true, max-size=0, timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/shangouck
+闪购CK = type=http-response, pattern=^https?:\/\/(waimai-guide\.ele\.me|h5\.ele\.me)\/, requires-body=true, max-size=0, timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/shangouck.js
 
 [MITM]
 hostname = %APPEND% waimai-guide.ele.me, h5.ele.me
@@ -75,7 +75,7 @@ MITM 里没列的域名脚本不会触发。抓到后重复命中不会重复推
 
 ```
 [Script]
-顾家CK = type=http-request, pattern=^https?:\/\/mc\.kukahome\.com\/, requires-body=true, max-size=0, timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/gjjjck
+顾家CK = type=http-request, pattern=^https?:\/\/mc\.kukahome\.com\/, requires-body=true, max-size=0, timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/gjjjck.js
 
 [MITM]
 hostname = %APPEND% mc.kukahome.com

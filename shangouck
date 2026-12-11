@@ -5,7 +5,6 @@
              写入持久存储 shangou_ck。格式：备注#Cookie#umt#utdid#eleUa
              多账号按 cookie 里的 unb 去重，新账号换行追加。
 
-@usage Loon 配置文件写法：
 [Script]
 闪购CK = type=http-response, pattern=^https?:\/\/(waimai-guide\.ele\.me|h5\.ele\.me)\/, requires-body=true, max-size=0, timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/shangouck
 
@@ -14,7 +13,7 @@ hostname = %APPEND% waimai-guide.ele.me, h5.ele.me
 
   抓取动作：打开闪购 App →「免单中心」或「幸运星」页面滑两下（走 waimai-guide.ele.me 的 mtop 请求）。
   抓到后到持久存储看 shangou_ck，备注名可自行改成好认的。
-  MITM 里没列域名脚本不会触发，这是之前抓不到的常见原因。
+
 */
 
 "use strict";
@@ -23,7 +22,6 @@ const STORE_KEY = "shangou_ck";
 const WARN_KEY = "shangou_collect_warn";
 const WARN_GAP = 3600 * 1000;
 
-/* ---------- 取值工具：Loon 的 headers 是对象，这里对象/数组都兼容 ---------- */
 function hget(headers, name) {
   if (!headers) return "";
   const want = String(name).toLowerCase();
@@ -63,7 +61,6 @@ const mask = s => {
   return v.length <= 6 ? v.slice(0, 2) + "****" : v.slice(0, 3) + "****" + v.slice(-2);
 };
 
-/* ---------- 存储：历史数据可能用 & 或换行分隔，读时都认，写时统一换行 ---------- */
 function readLines() {
   const raw = String($persistentStore.read(STORE_KEY) || "").trim();
   if (!raw) return [];

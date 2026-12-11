@@ -17,3 +17,32 @@
 
 补充说明
 本仓库内的脚本不允许商业用途，但是可以用于学习和研究，转载请保留原作者署名信息！
+
+## 脚本清单
+
+| 文件 | 用途 | 持久存储 key |
+| --- | --- | --- |
+| `kugou.js` | 酷狗概念版 签到 + 任务（不含提现） | `kugou_ck` |
+| `shangou.js` | 淘宝闪购 免单签到 / 抽免单 / 幸运星 / 任务 | `shangou_ck` |
+| `kugouck` | 抓包取 CK：淘宝闪购 + 酷狗 双站点 | 写入 `shangou_ck` / `kugou_ck` |
+
+### shangou.js 配置
+
+```
+[Script]
+淘宝闪购 = type=cron, crontab="20 9 * * *", timeout=300, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/shangou.js
+```
+
+`shangou_ck` 格式：`备注#Cookie#umt#utdid#eleUa`，多账号换行分隔。
+
+### kugouck 配置（抓 CK）
+
+```
+[Script]
+CK抓取 = type=http-response, pattern=^https?:\/\/(gateway\.kugou\.com|waimai-guide\.ele\.me|h5\.ele\.me)\/, requires-body=true, max-size=0, timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/kugouck
+
+[MITM]
+hostname = %APPEND% gateway.kugou.com, waimai-guide.ele.me, h5.ele.me
+```
+
+MITM 里没列的域名脚本不会触发，这是之前抓不到的主要原因。抓到后重复命中不会重复推送通知。

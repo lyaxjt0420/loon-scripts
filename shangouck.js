@@ -1,18 +1,10 @@
 /*
 @name 淘宝闪购 CK 抓取
-@type http-response
-@description 命中 ele.me 请求时，抽取 Cookie + x-umt/x-utdid/x-ele-ua，
-             写入持久存储 shangou_ck。格式：备注#Cookie#umt#utdid#eleUa
-             多账号按 cookie 里的 unb 去重，新账号换行追加。
-
 [Script]
 闪购CK = type=http-response, pattern=^https?:\/\/(waimai-guide\.ele\.me|h5\.ele\.me)\/, requires-body=true, max-size=0, timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/shangouck.js
 
 [MITM]
 hostname = %APPEND% waimai-guide.ele.me, h5.ele.me
-
-  抓取动作：打开闪购 App →「免单中心」或「幸运星」页面滑两下（走 waimai-guide.ele.me 的 mtop 请求）。
-  抓到后到持久存储看 shangou_ck，备注名可自行改成好认的。
 
 */
 

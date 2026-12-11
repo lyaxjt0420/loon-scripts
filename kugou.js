@@ -1,4 +1,3 @@
-            
 /*
 @name 酷狗概念版（签到+任务）
 @type cron
@@ -8,6 +7,8 @@
        多账号用 & 或换行分隔；字段取自抓包 gateway.kugou.com/yutc/youth/* 的 query
 */
 "use strict";
+
+/* ==================== 内置 MD5（Loon 无自带 md5，纯 JS 实现，已校验） ==================== */
 var MD5 = (function () {
   var hexArray = ['0','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f'];
   function md5cycle(x, k) {

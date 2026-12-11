@@ -26,6 +26,7 @@
 | --- | --- | --- |
 | `kugou.js` | 酷狗概念版 签到 + 任务（不含提现） | `kugou_ck` |
 | `shangou.js` | 淘宝闪购 免单签到 / 抽免单 / 幸运星 / 任务 | `shangou_ck` |
+| `gjjj.js` | 顾家家居 登录 + 签到 + 点赞/收藏/转发任务 + 积分 | `gjjj_ck` |
 | `kugouck` | 抓包取 **酷狗** CK | 写入 `kugou_ck` |
 | `shangouck` | 抓包取 **淘宝闪购** CK | 写入 `shangou_ck` |
 
@@ -59,3 +60,12 @@ hostname = %APPEND% waimai-guide.ele.me, h5.ele.me
 ```
 
 MITM 里没列的域名脚本不会触发。抓到后重复命中不会重复推送通知。
+
+### gjjj.js 配置
+
+```
+[Script]
+顾家家居 = type=cron, crontab="10 7,17 * * *", timeout=180, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/gjjj.js
+```
+
+`gjjj_ck` 格式：`手机号&openid&unionid`，多账号换行分隔（兼容 `#`）。

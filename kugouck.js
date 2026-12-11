@@ -14,7 +14,6 @@ const STORE_KEY = "kugou_ck";
 const WARN_KEY = "kugou_collect_warn";
 const WARN_GAP = 3600 * 1000; // 字段全缺的提醒 1 小时最多一次
 
-/* ---------- 取值工具：Loon 的 headers 是对象，这里对象/数组都兼容 ---------- */
 function hget(headers, name) {
   if (!headers) return "";
   const want = String(name).toLowerCase();

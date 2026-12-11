@@ -10,7 +10,7 @@
 
 @usage Loon 配置文件写法（响应类型，requires-body 不需要）：
 [Script]
-顾家CK = type=http-response, pattern=^https?:\/\/mc\.kukahome\.com\/club-server\/api\/user\/(authorizeLogin|authorize\/register|identify), timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/gjjjck
+顾家CK = type=http-response, pattern=^https?:\/\/mc\.kukahome\.com\/club-server\/api\/user\/(authorizeLogin|authorize\/register|identify), timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/gjjck.js
 
 [MITM]
 hostname = %APPEND% mc.kukahome.com

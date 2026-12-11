@@ -1,0 +1,87 @@
+/*
+@name 酷狗概念版 CK·
+@description 打开酷狗概念版 App，命中 gateway.kugou.com 任意带登录态的请求时，
+             自动提取 userid/token/mid/dfid，写入持久存储 kugou_ck。
+             格式：备注#userid#token#mid#dfid（多账号按 userid 去重覆盖）。
+             响应类型脚本；token 优先取 URL query，缺失时从请求头兜底。
+
+
+// 持久存储 key，与主脚本保持一致
+const STORE_KEY = "kugou_ck";
+
+// 从 URL query 里按名字取值（兼容已编码）
+function getQuery(url, key) {
+  try {
+    const m = url.match(new RegExp("[?&]" + key + "=([^&]*)"));
+    if (!m) return "";
+    return decodeURIComponent(m[1]);
+  } catch (e) {
+    return "";
+  }
+}
+
+// 从请求头里按名字取值（大小写不敏感）
+function getHeader(headers, key) {
+  if (!headers) return "";
+  const want = key.toLowerCase();
+  for (let i = 0; i < headers.length; i++) {
+    const h = headers[i];
+    if (h && h.name && h.name.toLowerCase() === want) return String(h.value || "");
+  }
+  return "";
+}
+
+function main() {
+  const req = $request || {};
+  const url = req.url || "";
+  const headers = req.headers || [];
+
+  // 1) query 优先
+  let userid = getQuery(url, "userid");
+  let token = getQuery(url, "token");
+  let mid = getQuery(url, "mid");
+  let dfid = getQuery(url, "dfid");
+
+  // 2) 缺失字段从请求头兜底
+  if (!userid) userid = getHeader(headers, "userid");
+  if (!token) token = getHeader(headers, "token");
+  if (!mid) mid = getHeader(headers, "mid");
+  if (!dfid) dfid = getHeader(headers, "dfid");
+
+  const path = (url.split("?")[0] || "").replace(/^https?:\/\/gateway\.kugou\.com/, "");
+  console.log("[酷狗抓取] 命中 " + path + " | uid=" + (userid || "-") + " token=" + (token ? token.slice(0, 6) + "…" : "-") + " mid=" + (mid ? mid.slice(0, 8) + "…" : "-") + " dfid=" + (dfid ? dfid.slice(0, 8) + "…" : "-"));
+
+  // 四个字段齐全才写入
+  if (!userid || !token || !mid || !dfid) {
+    console.log("[酷狗抓取] 字段不全，跳过（需 userid/token/mid/dfid 齐全）");
+    $done({});
+    return;
+  }
+
+  const remark = "酷狗" + userid;
+  const line = remark + "#" + userid + "#" + token + "#" + mid + "#" + dfid;
+
+  let existing = String($persistentStore.read(STORE_KEY) || "").trim();
+  const lines = existing ? existing.split(/[&\n\r]+/).map(s => s.trim()).filter(Boolean) : [];
+
+  // 按 userid 去重：同账号更新覆盖，新账号追加
+  let replaced = false;
+  for (let i = 0; i < lines.length; i++) {
+    const u = lines[i].split("#")[1];
+    if (u === userid) { lines[i] = line; replaced = true; break; }
+  }
+  if (!replaced) lines.push(line);
+
+  $persistentStore.write(lines.join("&"), STORE_KEY);
+  console.log("[酷狗抓取] " + (replaced ? "更新" : "新增") + " userid=" + userid + " → 已写入 kugou_ck");
+  $notification.post(
+    "🎵 酷狗概念版 CK",
+    replaced ? "已更新账号" : "已捕获账号",
+    "userid=" + userid + "\n来源：" + path + "\n已写入 kugou_ck（备注可自行修改）"
+  );
+  $done({});
+}
+
+main();
+
+        

@@ -6,16 +6,7 @@
              格式：手机号&openid&unionid，多账号换行分隔。
              抓到后主脚本 gjjj.js 直接可用，不用再手填。
 
-@usage Loon 配置文件写法：
-[Script]
-顾家CK = type=http-request, pattern=^https?:\/\/mc\.kukahome\.com\/, requires-body=true, max-size=0, timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/gjjjck
 
-[MITM]
-hostname = %APPEND% mc.kukahome.com
-
-  抓取动作：打开「顾家家居」微信小程序，进一次「我的」页面（会自动触发登录请求）。
-  抓到后到持久存储看 gjjj_ck，备注就是打码手机号。
-  注意：MITM 里没列 mc.kukahome.com 的话脚本不会触发。
 */
 
 "use strict";

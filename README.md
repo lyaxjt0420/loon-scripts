@@ -24,7 +24,8 @@
 | --- | --- | --- |
 | `kugou.js` | 酷狗概念版 签到 + 任务（不含提现） | `kugou_ck` |
 | `shangou.js` | 淘宝闪购 免单签到 / 抽免单 / 幸运星 / 任务 | `shangou_ck` |
-| `kugouck` | 抓包取 CK：淘宝闪购 + 酷狗 双站点 | 写入 `shangou_ck` / `kugou_ck` |
+| `kugouck` | 抓包取 **酷狗** CK | 写入 `kugou_ck` |
+| `shangouck` | 抓包取 **淘宝闪购** CK | 写入 `shangou_ck` |
 
 ### shangou.js 配置
 
@@ -35,14 +36,24 @@
 
 `shangou_ck` 格式：`备注#Cookie#umt#utdid#eleUa`，多账号换行分隔。
 
-### kugouck 配置（抓 CK）
+### kugouck 配置（抓酷狗 CK）
 
 ```
 [Script]
-CK抓取 = type=http-response, pattern=^https?:\/\/(gateway\.kugou\.com|waimai-guide\.ele\.me|h5\.ele\.me)\/, requires-body=true, max-size=0, timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/kugouck
+酷狗CK = type=http-response, pattern=^https?:\/\/gateway\.kugou\.com\/, requires-body=true, max-size=0, timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/kugouck
 
 [MITM]
-hostname = %APPEND% gateway.kugou.com, waimai-guide.ele.me, h5.ele.me
+hostname = %APPEND% gateway.kugou.com
 ```
 
-MITM 里没列的域名脚本不会触发，这是之前抓不到的主要原因。抓到后重复命中不会重复推送通知。
+### shangouck 配置（抓闪购 CK）
+
+```
+[Script]
+闪购CK = type=http-response, pattern=^https?:\/\/(waimai-guide\.ele\.me|h5\.ele\.me)\/, requires-body=true, max-size=0, timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/shangouck
+
+[MITM]
+hostname = %APPEND% waimai-guide.ele.me, h5.ele.me
+```
+
+MITM 里没列的域名脚本不会触发。抓到后重复命中不会重复推送通知。

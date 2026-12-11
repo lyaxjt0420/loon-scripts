@@ -2,12 +2,7 @@
 @name 淘宝闪购（免单+幸运星）
 @type cron
 @cron 20 9 * * *
-@description 淘宝闪购/饿了么：免单签到 + 抽免单 + 幸运星签到 + 任务打点领奖（不含 P2P 互助）
-@usage 持久存储 key: shangou_ck
-       格式：备注#Cookie#umt#utdid#eleUa
-       多账号用换行分隔；umt/utdid/eleUa 可从 App 抓包 header 拿（x-umt/x-utdid/x-ele-ua）
-       缺 umt 时领奖容易被判 RISK_USER，建议补齐
-
+@description 淘宝闪购/饿了么：免单签到 + 抽免单 + 幸运星签到 + 任务打点领奖
        [Script]
        淘宝闪购 = type=cron, crontab="20 9 * * *", timeout=300, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/shangou.js
 */

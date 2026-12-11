@@ -2,10 +2,11 @@
 @name 顾家家居
 @type cron
 @cron 10 7,17 * * *
-@description Loon 版顾家家居：登录 + 每日签到 + 点赞/收藏/转发任务 + 积分查询
+@description Loon 版顾家家居：免登录（直接用 token+memberId）+ 每日签到 + 点赞/收藏/转发任务 + 积分查询
 @usage 持久存储 key: gjjj_ck
-       格式：identityValue&openid&unionid（即 手机号&openid&unionid）
+       格式：memberId&token（由抓取脚本 gjjjck 自动写入）
        多账号用换行分隔（也兼容 # 分隔）
+       说明：顾家小程序 openid/unionid 由服务端解密，前端不下发，故只抓 token+memberId。
 
        Loon 配置文件写法（cron 类型才会出现在「脚本任务」里）：
        [Script]
@@ -160,9 +161,8 @@ Client.prototype.api = async function (method, pathname, payload) {
   const headers = {
     "content-type": "application/json",
     "timestamp": String(ts),
-    "sign": signOf(ts),
     "brandCode": BRAND,
-    "appid": APPID,
+    "versionNumber": "2.0.270",
     "xweb_xhr": "1",
     "accept": "*/*",
     "user-agent": UA,
@@ -185,27 +185,17 @@ Client.prototype.api = async function (method, pathname, payload) {
   };
 };
 
-/* ==================== 业务 ==================== */
-async function login(c, acc) {
-  const payload = {
-    identityType: "mobile",
-    identityValue: acc.identityValue,
-    type2: "wechat-unionid",
-    value2: "",
-    source: "顾家小程序",
-    contentName: "",
-    openid: acc.openid,
-    unionid: acc.unionid
-  };
-  const r = await c.api("POST", "/club-server/member/automaticLogin", payload);
-  const okMsg = r.message === "成功" || r.code === 0;
+/* ==================== 业务（免登录：直接用抓到的 token+memberId） ==================== */
+/**
+ * 顾家小程序登录走 encryptedData/iv 服务端解密，前端不下发 openid/unionid，
+ * 因此主脚本不再调用 automaticLogin，直接用持久存储里的 token+memberId 请求业务接口。
+ * 这里保留一个轻量校验：用 token 调 user/info，失败则提示 token 过期需重抓。
+ */
+async function verifySession(c) {
+  const r = await c.api("POST", "/club-server/api/user/info", {});
+  if (r.code !== 0) return { ok: false, msg: r.message || ("code=" + r.code) };
   const d = r.data || {};
-  if (!okMsg || !d.AccessToken) {
-    return { ok: false, msg: r.message || ("code=" + r.code) };
-  }
-  c.token = d.AccessToken;
-  c.memberId = num((d.membership || {}).id, d.memberId, d.id);
-  return { ok: true, memberId: c.memberId };
+  return { ok: true, memberId: d.memberId || c.memberId, nickName: d.nickName || "" };
 }
 
 async function signIn(c) {
@@ -254,14 +244,23 @@ async function runAccount(acc, idx) {
   const N = [];
   const log = s => console.log("[账号" + idx + "] " + s);
 
-  /* 登录 */
-  const lg = await login(c, acc);
-  if (!lg.ok) {
-    log("登录失败：" + lg.msg);
-    N.push("❌ 登录失败：" + lg.msg);
+  /* 免登录：直接使用持久存储里的 token + memberId */
+  c.token = acc.token;
+  c.memberId = acc.memberId;
+  if (!c.token || !c.memberId) {
+    log("缺少 token/memberId，跳过");
+    N.push("❌ 缺少 token/memberId，请先用抓取脚本获取");
     return N;
   }
-  log("登录成功 memberId=" + c.memberId);
+
+  /* 校验会话：调 user/info 确认 token 仍有效 */
+  const vf = await verifySession(c);
+  if (!vf.ok) {
+    log("会话校验失败：" + vf.msg + "（token 可能过期，重新打开小程序授权即可）");
+    N.push("❌ 会话失效：" + vf.msg + "，请重新抓取 token");
+    return N;
+  }
+  log("会话有效 memberId=" + c.memberId + (vf.nickName ? "（" + vf.nickName + "）" : ""));
   await sleep(rand(PACE.between));
 
   /* 签到 */
@@ -363,15 +362,13 @@ function parseAccounts() {
   if (!raw) return [];
   return raw.split(/[\n\r#]+/).map(s => s.trim()).filter(Boolean).map((line, i) => {
     const p = line.split("&");
-    const identityValue = (p[0] || "").trim();
-    const openid = (p[1] || "").trim();
-    const unionid = (p[2] || "").trim();
-    if (!identityValue) {
-      console.log("[跳过] 第" + (i + 1) + "行缺少身份值");
+    const memberId = (p[0] || "").trim();
+    const token = (p[1] || "").trim();
+    if (!memberId || !token) {
+      console.log("[跳过] 第" + (i + 1) + "行格式应为 memberId&token，缺少字段");
       return null;
     }
-    if (!openid && !unionid) console.log("[提醒] " + maskPhone(identityValue) + " 没填 openid/unionid，可能登录失败");
-    return { alias: maskPhone(identityValue), identityValue, openid, unionid };
+    return { alias: memberId.slice(0, 8) + "…", memberId, token };
   }).filter(Boolean);
 }
 
@@ -381,7 +378,7 @@ function parseAccounts() {
   console.log("顾家家居(Loon) " + VERSION + " · " + accs.length + " 个账号");
   if (!accs.length) {
     $notification.post("顾家家居", "⚠️ 未配置账号",
-      "持久存储 key: gjjj_ck\n格式：手机号&openid&unionid\n多账号换行分隔");
+      "持久存储 key: gjjj_ck\n格式：memberId&token\n多账号换行分隔（由抓取脚本自动写入）");
     $done(); return;
   }
 

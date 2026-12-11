@@ -2,13 +2,12 @@
 @name 淘宝闪购（免单+幸运星）
 @type cron
 @cron 20 9 * * *
-@description Loon 版淘宝闪购/饿了么：免单签到 + 抽免单 + 幸运星签到 + 任务打点领奖（不含 P2P 互助）
+@description 淘宝闪购/饿了么：免单签到 + 抽免单 + 幸运星签到 + 任务打点领奖（不含 P2P 互助）
 @usage 持久存储 key: shangou_ck
        格式：备注#Cookie#umt#utdid#eleUa
        多账号用换行分隔；umt/utdid/eleUa 可从 App 抓包 header 拿（x-umt/x-utdid/x-ele-ua）
        缺 umt 时领奖容易被判 RISK_USER，建议补齐
 
-       Loon 配置文件写法（cron 类型才能在「脚本任务」里看到）：
        [Script]
        淘宝闪购 = type=cron, crontab="20 9 * * *", timeout=300, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/shangou.js
 */
@@ -204,7 +203,6 @@ function callHost(pathname, headers) {
   });
 }
 
-/** 从响应头捞 set-cookie（Loon 里可能是字符串或数组，多个用逗号/换行拼在一起） */
 function cookieLines(headers) {
   let raw = null;
   for (const k of Object.keys(headers || {})) {

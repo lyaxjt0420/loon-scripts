@@ -97,6 +97,7 @@ const CODE = {
   OK: '0000',
   NEED_LOGIN: 'S0001',
   ALREADY: 'S2001',
+  PROCESSING: '0150', // 签到请求已受理、服务端处理中（幂等，不当失败）
   PARAM_EMPTY: '22306',
   LOGIN_FAIL: '22314',
   BAD_PASSWORD: '10053',
@@ -104,6 +105,7 @@ const CODE = {
 };
 
 const K_CK = 'csair_ck';
+const K_COOKIE = 'csair_cookie';
 const K_ACCOUNT = 'csair_account';
 const K_SID = 'csair_sid';
 const K_MODE = 'csair_mode';
@@ -455,13 +457,21 @@ async function login(acc, sid, log) {
 // 五、签到域请求层
 // ============================================================================
 
-function mktHeaders(token, method) {
+function mktHeaders(token, method, extraCookie) {
+  // 优先使用抓取脚本保存的完整原始 Cookie（含 openid/unionId/SESSION-ID 等），
+  // 没有时再退化为只拼 cs1246643sso / TOKEN / channel / csmbplogintype 四项。
+  let cookie;
+  if (extraCookie && String(extraCookie).trim()) {
+    cookie = String(extraCookie).trim();
+  } else {
+    cookie = 'cs1246643sso=' + token + '; TOKEN=' + token + '; channel=csair; csmbplogintype=5';
+  }
   const h = {
     'User-Agent': UA_H5,
     accept: 'application/json, text/plain, */*',
     referer: REFERER_H5,
     origin: 'https://wxapi.csair.com',
-    cookie: 'cs1246643sso=' + token + '; TOKEN=' + token + '; channel=csair; csmbplogintype=5',
+    cookie: cookie,
   };
   if (method !== 'GET') h['content-type'] = 'application/json';
   return h;
@@ -470,7 +480,7 @@ function mktHeaders(token, method) {
 async function mkt(ctx, method, path, body, opts) {
   const o = opts || {};
   const url = /^https?:/.test(path) ? path : 'https://' + HOST + path;
-  const headers = mktHeaders(ctx.token, method);
+  const headers = mktHeaders(ctx.token, method, ctx.fullCookie);
   const payload = method === 'GET' || body === undefined || body === null ? null : JSON.stringify(body);
   const retry = o.retry === undefined ? 2 : o.retry;
 
@@ -613,6 +623,12 @@ function cacheGet(key) {
   return rec.token;
 }
 
+function cacheGetFullCookie(key) {
+  const all = cacheLoad();
+  const rec = all[key];
+  return (rec && rec.fullCookie) || '';
+}
+
 function cacheSet(key, token, extra) {
   if (!token) return;
   try {
@@ -621,6 +637,18 @@ function cacheSet(key, token, extra) {
     store.write(K_CACHE, JSON.stringify(all));
   } catch (e) {
     if (DEBUG) console.log('[南航] 缓存写入失败: ' + (e && e.message));
+  }
+}
+
+function cacheDel(key) {
+  try {
+    const all = cacheLoad();
+    if (all[key]) {
+      delete all[key];
+      store.write(K_CACHE, JSON.stringify(all));
+    }
+  } catch (e) {
+    if (DEBUG) console.log('[南航] 缓存清理失败: ' + (e && e.message));
   }
 }
 
@@ -633,6 +661,7 @@ async function runAccount(item, cfg, idx) {
   const lines = [];
   const ctx = {
     token: '',
+    fullCookie: '',
     log: (s) => console.log(tag + ' ' + s),
     out: (s) => {
       lines.push(s);
@@ -664,11 +693,19 @@ async function runAccount(item, cfg, idx) {
 
     if (item.ck) {
       ctx.token = item.ck;
+      // 抓取脚本若保存了完整原始 Cookie（csair_cookie），原样带上，避免缺 openid/unionId/SESSION-ID 被风控
+      ctx.fullCookie = item.fullCookie || '';
+      // 若插件参数没传完整 cookie，回退到持久存储 csair_cookie（按下标取）
+      if (!ctx.fullCookie) {
+        const allCookies = splitMulti(store.read(K_COOKIE));
+        ctx.fullCookie = allCookies[idx] || '';
+      }
       ctx.log('① 使用 CK 直接鉴权（跳过登录）');
     } else {
       const cached = cacheGet(cacheKey);
       if (cached) {
         ctx.token = cached;
+        ctx.fullCookie = cacheGetFullCookie(cacheKey);
         ctx.log('① 使用缓存 token（' + (acc0 ? mask(acc0.mobile, 3) : 'ck' + idx) + '）');
       } else {
         await doLogin();
@@ -758,6 +795,12 @@ async function runAccount(item, cfg, idx) {
             joinMsg = d.respMsg || '今天已经签到';
             break;
           }
+          if (joinCode === CODE.PROCESSING) {
+            // 0150：签到请求已受理、服务端处理中（幂等），不算失败，交给日历核对
+            joinMsg = d.respMsg || '签到中，请稍等';
+            joinCode = CODE.PROCESSING;
+            break;
+          }
           lastErr = new Error(d.respMsg || ('签到失败：' + joinCode));
         } catch (e) {
           if (e.auth) throw e;
@@ -765,8 +808,8 @@ async function runAccount(item, cfg, idx) {
         }
         if (attempt === 0) await sleep(1500 + randInt(0, 1200));
       }
-      if (!joinedNow && joinCode !== CODE.ALREADY) throw lastErr || new Error('签到失败');
-      if (joinedNow) ctx.log('④ join → ' + joinMsg);
+      if (!joinedNow && joinCode !== CODE.ALREADY && joinCode !== CODE.PROCESSING) throw lastErr || new Error('签到失败');
+      if (joinedNow || joinCode === CODE.PROCESSING) ctx.log('④ join → ' + joinMsg);
     }
 
     const calAfter = await loadCalendar(ctx);
@@ -784,7 +827,7 @@ async function runAccount(item, cfg, idx) {
             ? '已到账'
             : rec.awardStatus
         : '';
-      ctx.out(joinedNow ? '✅ 签到成功：' + joinMsg : '✅ 今日已签到（无需重复）');
+      ctx.out(joinedNow || joinCode === CODE.PROCESSING ? '✅ 签到成功：' + joinMsg : '✅ 今日已签到（无需重复）');
       if (gainAward && Number(gainAward.num) > 0) {
         ctx.out('   奖励：' + awardText(gainAward) + (statusText ? '｜' + statusText : ''));
       } else if (statusText) {
@@ -811,11 +854,16 @@ async function runAccount(item, cfg, idx) {
       }
     } catch (e) { /* 锦上添花 */ }
 
-    res.ok = joinCode === CODE.OK || joinCode === CODE.ALREADY || cfg.mode === 'probe';
+    res.ok = joinCode === CODE.OK || joinCode === CODE.ALREADY || joinCode === CODE.PROCESSING || cfg.mode === 'probe';
   } catch (e) {
     if (e && e.auth) {
       ctx.out('⛔ 登录凭证失效：' + e.message);
-      ctx.out('   请重新抓包更新 CK（或补 sessionid 走账号密码通道）');
+      ctx.out('   凭证已过期，请重新打开微信南航小程序让抓取脚本更新全套 Cookie');
+      // 凭证失效时清掉本账号的旧缓存，避免下次继续拿过期 token
+      try {
+        const cacheKey = (item.account && item.account.mobile) || ('ck' + idx);
+        if (cacheKey) cacheDel(cacheKey);
+      } catch (_) { /* ignore */ }
     } else {
       ctx.out('⛔ ' + (e && e.message ? e.message : e));
     }
@@ -830,7 +878,11 @@ async function runAccount(item, cfg, idx) {
 // ============================================================================
 
 function loadConfig() {
-  const cks = splitMulti(envStr(K_CK, '')).map(parseCk);
+  const rawCks = splitMulti(envStr(K_CK, ''));
+  // 完整原始 Cookie（抓取脚本保存），与 cks 按下标一一对应；没有则为空串
+  const rawCookies = splitMulti(envStr(K_COOKIE, ''));
+
+  const cks = rawCks.map(parseCk);
 
   const accs = splitMulti(envStr(K_ACCOUNT, ''))
     .map((s) => s.trim())
@@ -840,7 +892,16 @@ function loadConfig() {
   const n = Math.max(cks.length, accs.length);
   const items = [];
   for (let i = 0; i < n; i++) {
-    items.push({ ck: cks[i] || '', account: accs[i] || null });
+    let ck = cks[i] || '';
+    let fullCookie = rawCookies[i] || '';
+    // 插件参数没填时，从持久存储兜底读取（抓取脚本写入的 csair_ck / csair_cookie）
+    if (!ck) ck = splitMulti(store.read(K_CK))[i] || '';
+    if (!fullCookie) fullCookie = splitMulti(store.read(K_COOKIE))[i] || '';
+    items.push({
+      ck: ck,
+      fullCookie: fullCookie,
+      account: accs[i] || null,
+    });
   }
 
   let mode = envStr(K_MODE, 'all').toLowerCase();

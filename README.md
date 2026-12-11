@@ -27,6 +27,7 @@
 | `kugou.js` | 酷狗概念版 签到 + 任务（不含提现） | `kugou_ck` |
 | `shangou.js` | 淘宝闪购 免单签到 / 抽免单 / 幸运星 / 任务 | `shangou_ck` |
 | `gjjj.js` | 顾家家居 登录 + 签到 + 点赞/收藏/转发任务 + 积分 | `gjjj_ck` |
+| `gjjjck` | 抓包取 **顾家家居** openid/unionid（连同手机号） | 写入 `gjjj_ck` |
 | `kugouck` | 抓包取 **酷狗** CK | 写入 `kugou_ck` |
 | `shangouck` | 抓包取 **淘宝闪购** CK | 写入 `shangou_ck` |
 
@@ -69,3 +70,15 @@ MITM 里没列的域名脚本不会触发。抓到后重复命中不会重复推
 ```
 
 `gjjj_ck` 格式：`手机号&openid&unionid`，多账号换行分隔（兼容 `#`）。
+
+### gjjjck 配置（自动抓 openid/unionid）
+
+```
+[Script]
+顾家CK = type=http-request, pattern=^https?:\/\/mc\.kukahome\.com\/, requires-body=true, max-size=0, timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/gjjjck
+
+[MITM]
+hostname = %APPEND% mc.kukahome.com
+```
+
+打开「顾家家居」小程序进一次「我的」页面，脚本会自动把 `手机号&openid&unionid` 写进 `gjjj_ck`，主脚本直接可跑。

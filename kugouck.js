@@ -1,11 +1,5 @@
 /*
 @name 酷狗概念版 CK 抓取
-@description 打开酷狗概念版 App，命中 gateway.kugou.com 任意带登录态的请求时，
-             自动提取 userid/token/mid/dfid，写入持久存储 kugou_ck。
-             格式：备注#userid#token#mid#dfid（多账号按 userid 去重覆盖）。
-             响应类型脚本；token 优先取 URL query，缺失时从请求头/请求体兜底。
-
-*/
 
 "use strict";
 

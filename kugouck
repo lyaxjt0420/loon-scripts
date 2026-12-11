@@ -5,22 +5,6 @@
              格式：备注#userid#token#mid#dfid（多账号按 userid 去重覆盖）。
              响应类型脚本；token 优先取 URL query，缺失时从请求头/请求体兜底。
 
-@usage Loon「添加脚本」按下面填（与泡泡玛特 Cookie 那条同款布局）：
-  脚本类型：响应
-  IF 根条件组 → 添加条件：
-    变量来源：URL
-    比较方式：正则匹配 ~=
-    匹配值：  ^https:\/\/gateway\.kugou\.com\/
-    正则 Flag：只勾 i（忽略大小写）
-  SCRIPT：脚本位置按你的实际选 远程/本地，填入本脚本链接/文件
-  WITH：启用=开；需要 Body=关；调试先开着看日志
-  抓完后可在持久存储 kugou_ck 里把备注改成自己认得的名字。
-
-  说明：
-  - 放宽到整个 gateway.kugou.com，不局限 yutc/youth，命中面更大。
-  - token 在 query 里最常见；个别接口放 header 或请求体，三处都读。
-  - 四个字段齐全才写入，缺字段的请求直接跳过并打日志，方便排查。
-  - 同一账号 token 没变时只写库、不重复推送通知。
 */
 
 "use strict";

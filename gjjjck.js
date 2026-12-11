@@ -8,16 +8,22 @@
              格式：memberId&token，多账号换行分隔（兼容旧 # 分隔）。
              主脚本 gjjj.js 直接用这两个值请求业务接口，无需登录。
 
-@usage Loon 配置文件写法（响应类型，requires-body 不需要）：
+@usage Loon 配置写法（3.5.1 Build 983+ 新语法，注意必须 requires_body=true）：
 [Script]
-顾家CK = type=http-response, pattern=^https?:\/\/mc\.kukahome\.com\/club-server\/api\/user\/(authorizeLogin|authorize\/register|identify), timeout=20, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/gjjck.js
+response if ${url} ~= /^https?:\/\/mc\.kukahome\.com\/club-server\/api\/user\/(authorizeLogin|authorize\/register|identify)/i then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/gjjck.js") with requires_body=true, tag="顾家CK", timeout=20, enable=true
+
+       Loon 旧语法（3.5.1 Build 982 及更早）：
+[Script]
+http-response ^https?:\/\/mc\.kukahome\.com\/club-server\/api\/user\/(authorizeLogin|authorize\/register|identify) script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/gjjck.js,tag=顾家CK,requires-body=true,binary-body-mode=false,timeout=20,enable=true
+
+       Loon 不支持 type=xxx / pattern=xxx 这种 Surge 写法。
 
 [MITM]
-hostname = %APPEND% mc.kukahome.com
+hostname = mc.kukahome.com
 
   抓取动作：微信打开「顾家家居」小程序，授权登录一次（或退出重登），
   登录成功响应回来后自动写入。到持久存储看 gjjj_ck，每行一个账号。
-  注意：MITM 里没列 mc.kukahome.com 的话脚本不会触发。
+  注意：MitM 里没加 mc.kukahome.com（且没装/信任证书）的话脚本不会触发。
   token 会过期，过期后重新打开小程序授权一次即可自动更新。
 */
 

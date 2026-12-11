@@ -8,9 +8,15 @@
        多账号用换行分隔（也兼容 # 分隔）
        说明：顾家小程序 openid/unionid 由服务端解密，前端不下发，故只抓 token+memberId。
 
-       Loon 配置文件写法（cron 类型才会出现在「脚本任务」里）：
+       Loon 配置写法（3.5.1 Build 983+ 新语法）：
        [Script]
-       顾家家居 = type=cron, crontab="10 7,17 * * *", timeout=180, script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/gjjj.js
+       cron "10 7,17 * * *" then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/gjjj.js") with timeout=180, tag="顾家家居", enable=true
+
+       Loon 旧语法（3.5.1 Build 982 及更早）：
+       [Script]
+       cron "10 7,17 * * *" script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/gjjj.js,tag=顾家家居,timeout=180,enable=true
+
+       注：Loon 不支持 type=xxx / pattern=xxx 这种 Surge 写法。
 */
 "use strict";
 

@@ -5,13 +5,6 @@
 
 ---
 
-## 快速开始（三步）
-
-1. **装证书**：Loon → 设置 → MitM → 生成并安装证书，打开 MitM 开关
-2. **先抓 CK，再跑任务**：先按各脚本说明触发一次抓 CK，确认持久存储里出现 `xxx_ck`，再执行定时任务
-
----
-
 ## 脚本清单
 
 | 脚本 | 用途 | 类型 | 默认时间 | 存储 key |
@@ -41,10 +34,6 @@ http-request ^https?:\/\/mc\.kukahome\.com\/ script-path=https://raw.githubuserc
 [MITM]
 hostname = %APPEND% waimai-guide.ele.me, h5.ele.me, gateway.kugou.com, mc.kukahome.com
 ```
-
-
----
-
 ---
 
 ## 目录结构

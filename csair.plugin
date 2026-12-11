@@ -21,7 +21,7 @@ cronExpression = input,"22 8 * * *",type=string,tag=执行时间,desc=建议排�
 
 [Script]
 
-cron ${cronExpression} then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/csair_signin_loon.js", {ck:"${ck}", cookie:"${cookie}", mode:"${mode}", force:${force}, notify:${notify}}) with enable=${enabled}, timeout=300, tag="南方航空签到"
+cron ${cronExpression} then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/csair_signin_loon.js", {${ck}, ${cookie}, ${mode}, ${force}, ${notify}}) with enable=${enabled}, timeout=300, tag="南方航空签到"
 
 request if ${url} ~= /^https?:\/\/wxapi\.csair\.com\//i then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/csairck.js") with enable=${capture}, tag="南航CK抓取", requires_body=true
 

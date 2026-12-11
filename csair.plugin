@@ -1,5 +1,5 @@
 #!name = 南方航空签到
-#!desc = 天天签到 + 里程奖励 · 自带自动抓 CK · 支持多账号
+#!desc = 天天签到 + 里程奖励 · 自带自动抓全套 Cookie · 支持多账号（方案 A：抓现成 token 直接签）
 #!author = lyaxjt0420
 #!homepage = https://github.com/lyaxjt0420/loon-scripts
 #!system = iOS,iPadOS
@@ -10,17 +10,18 @@
 
 [Argument]
 
-ck = input,"",type=string,tag=登录凭证,desc=一般留空即可 打开小程序会自动抓；手动填时写 cs1246643sso 的值，多账号用竖线 | 分隔
-capture = switch,true,type=boolean,tag=自动抓凭证,desc=命中 wxapi.csair.com 时自动把 cs1246643sso 写进 csair_ck
+ck = input,"",type=string,tag=登录凭证(cs1246643sso),desc=一般留空，打开微信南航小程序会自动抓；手动填只写 cs1246643sso 的值，多账号用竖线 | 分隔
+cookie = input,"",type=string,tag=完整原始Cookie(可选),desc=一般留空自动抓；手动填时与 ck 同序，多账号用竖线 | 分隔整段 Cookie
+capture = switch,true,type=boolean,tag=自动抓凭证,desc=命中 wxapi.csair.com 时自动把 cs1246643sso + 全套 Cookie 写进持久存储
 mode = select,"all","sign","probe",type=string,tag=运行模式,desc=probe 只体检不签到
-force = switch,false,type=boolean,tag=忽略签到时间窗,desc=活动 08:00 才开放 一般不用打开
+force = switch,false,type=boolean,tag=忽略签到时间窗,desc=活动 08:00 才开放，一般不用打开
 notify = switch,true,type=boolean,tag=推送通知
 enabled = switch,true,type=boolean,tag=启用任务
 cronExpression = input,"22 8 * * *",type=string,tag=执行时间,desc=建议排在 08:00 之后
 
 [Script]
 
-cron ${cronExpression} then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/csair_signin_loon.js", {${ck}, ${mode}, ${force}, ${notify}}) with enable=${enabled}, timeout=300, tag="南方航空签到"
+cron ${cronExpression} then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/csair_signin_loon.js", {ck:"${ck}", cookie:"${cookie}", mode:"${mode}", force:${force}, notify:${notify}}) with enable=${enabled}, timeout=300, tag="南方航空签到"
 
 request if ${url} ~= /^https?:\/\/wxapi\.csair\.com\//i then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/csairck.js") with enable=${capture}, tag="南航CK抓取", requires_body=true
 

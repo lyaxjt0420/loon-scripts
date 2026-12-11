@@ -1,28 +1,10 @@
 /**
  * ============================================================================
  *  中国南方航空（CSAIR）· 天天签到 · 里程奖励
- *  Loon 专用版 v2.0 · 完整适配 Loon 3.5.x（Build 983+，实测 3.5.3 (1014)）
- *  由青龙版 csair_signin.js v1.1 移植
  * ============================================================================
- *
- *  @name    南方航空签到
- *  @type    cron
- *  @cron    22 8 * * *
- *  @author  业务逻辑：Mist ｜ Loon 适配：lyaxjt0420
- *  @desc    南航天天签到。纯 HTTP，不需要 MITM 与证书。
- *
  * ----------------------------------------------------------------------------
  *  适配说明（针对 Loon 3.5.3 Build 1014）
  * ----------------------------------------------------------------------------
- *  1. 网络层用 $httpClient，并把超时交给原生 timeout（毫秒）处理。
- *     Loon 3.5.x 的 clearTimeout 不可靠，所以脚本内部不再自建定时器兜底。
- *  2. 强制 "auto-cookie": false。Loon 默认会在同一次执行中复用 Cookie，
- *     多账号场景下会把 A 号凭证串到 B 号，必须显式关闭。
- *  3. "binary-mode": false，并对 Uint8Array 返回值做 UTF-8 兜底解码。
- *  4. 凭证存储走 $persistentStore；插件安装时额外支持 $argument 传参。
- *  5. 启动日志打印 $loon 与 $script.name，方便排查版本问题。
- *  6. 全文只调用一次 $done()。
- *
  * ----------------------------------------------------------------------------
  *  安装方式一：插件（推荐）
  * ----------------------------------------------------------------------------
@@ -35,7 +17,6 @@
  *   [Script]
  *   cron "22 8 * * *" then script("脚本URL") with tag="南方航空签到", timeout=300
  *
- *   旧版 Loon（≤ build 982）请使用 README 里的旧语法。
  *
  * ----------------------------------------------------------------------------
  *  持久存储（不走插件时手工填写）
@@ -62,8 +43,6 @@
 
 'use strict';
 
-// ============================================================================
-// 一、常量（全部来自抓包，原样照抄）
 // ============================================================================
 
 const HOST = 'wxapi.csair.com';
@@ -124,7 +103,6 @@ const K_CACHE = 'csair_token_cache';
 const RUNTIME = typeof $loon === 'undefined' ? '未知' : String($loon);
 const SCRIPT_NAME = typeof $script !== 'undefined' && $script && $script.name ? String($script.name) : '南方航空签到';
 
-/** 插件参数：做成对象传进来是 Object，写成 JSON 字符串也能吃 */
 function readArgument() {
   let arg = typeof $argument === 'undefined' ? null : $argument;
   if (arg === null || arg === undefined) return {};
@@ -262,7 +240,6 @@ function notify(title, body, url) {
   }
 }
 
-/** Loon 在极少数情况下会返回 Uint8Array，这里做 UTF-8 兜底解码 */
 function toText(data) {
   if (data === null || data === undefined) return '';
   if (typeof data === 'string') return data;

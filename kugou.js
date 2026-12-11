@@ -2,7 +2,7 @@
 @name 酷狗概念版（签到+任务）
 @type cron
 @cron 2 8,12,20 * * *
-@description Loon 版酷狗概念版任务中心：签到 + 可自动完成任务（不含提现）
+@description Loon 版酷狗概念版任务中心：签到 + 任务 + 免费领补领/抽奖/好礼巡检（不含提现）
 @usage 持久存储 key: kugou_ck，格式：备注#userid#token#mid#dfid
        多账号用 & 或换行分隔；字段取自抓包 gateway.kugou.com/yutc/youth/* 的 query
 */
@@ -132,7 +132,7 @@ var MD5 = (function () {
 })();
 
 /* ==================== 常量 ==================== */
-const VERSION = "v1.0-loon";
+const VERSION = "v1.2-loon";
 const STORE_KEY_CK = "kugou_ck";
 const HOST = "gateway.kugou.com";
 const SALT = "NVPh5oo715z5DIWAeQlhMDsWXXQV4hwt";
@@ -151,7 +151,20 @@ const P = {
   checkRisk: "/yutc/youth/v1/task/check_risk",
   submit: "/yutc/youth/v1/task/submit",
   taskInfo: "/yutc/youth/v1/task/info",
-  report: "/yutc/youth/v1/task/report"
+  report: "/yutc/youth/v1/task/report",
+  lotteryInfo: "/yutc/youth/v1/lottery/info",
+  giftList: "/yutc/youth/v1/gift/list"
+};
+
+/* ==================== 开关 ==================== */
+const CFG = {
+  // 签到是否强制带广告双倍标记（无票据时带上可能被拒，默认关）
+  signUseAdFlag: false,
+  // 2191 进度已满时自动补领
+  claimFreeGift: true,
+  // 只读巡检：抽奖机会 / 好礼列表
+  showLottery: true,
+  showGift: true
 };
 
 const TASK_NOTE = {
@@ -287,13 +300,13 @@ async function fetchSignState(acc) {
 }
 
 async function doSignon(acc, code, uniVerifyStr) {
-  const body = {
-    code: String(code),
-    source: '1',
-    use_view_ad_award: 1,
-    use_uni_award: 1,
-    uni_verify_str: uniVerifyStr || ''
-  };
+  // 有广告票据才带双倍标记；没有就裸签，避免 use_view_ad_award=1 却缺票据被拒
+  const body = { code: String(code), source: '1' };
+  if (uniVerifyStr || CFG.signUseAdFlag) {
+    body.use_view_ad_award = 1;
+    body.use_uni_award = 1;
+    body.uni_verify_str = uniVerifyStr || '';
+  }
   const r = await post(acc, P.signon, body, {});
   const d = dataOf(r);
   const aw = d && d.awards;
@@ -341,10 +354,88 @@ async function fetchTaskInfo(acc, taskid) {
   return { ok: okOf(r), state: (d && d.state) || null, profile: (d && d.profile) || null, err: errOf(r) };
 }
 
+/**
+ * 2191「惊喜好礼随心选 / 免费领」
+ * state.award_2191_list[] 每项：req_view_ad_count / finish_view_ad_count、
+ * req_download_ad_count / finish_download_ad_count、req_video_ad_count / finish_video_ad_count。
+ * 广告进度只能由 /task/report(type=100) 推进，该接口校验广告平台签发的 uni_verify_str
+ * （缺失 50092 / 失效 50069），纯协议侧拿不到票据。
+ * 所以这里做两件事：① 算清楚每个奖品还差几次广告；② 进度已满但没领的自动补领。
+ */
+async function handleFreeGift(acc, task, tag) {
+  const s = (task && task.state) || {};
+  const list = s.award_2191_list || [];
+  if (!list.length) return { need: 0, claimed: 0, coins: 0, pend: [], skipped: true };
+  let need = 0, claimed = 0, coins = 0;
+  const pend = [];
+  for (const a of list) {
+    const got = Number(a.finish || 0) === 1 || Number(a.award_status || 0) > 0;
+    if (got) continue;
+    const nv = Math.max(0, Number(a.req_view_ad_count || 0) - Number(a.finish_view_ad_count || 0));
+    const nd = Math.max(0, Number(a.req_download_ad_count || 0) - Number(a.finish_download_ad_count || 0));
+    const nvd = Math.max(0, Number(a.req_video_ad_count || 0) - Number(a.finish_video_ad_count || 0));
+    const left = nv + nd + nvd;
+    if (left > 0) {
+      need += left;
+      pend.push((a.id || '?') + ' ' + (a.name || '') + '（还差 ' +
+        [nv ? nv + '次浏览' : '', nd ? nd + '次下载' : '', nvd ? nvd + '次视频' : ''].filter(Boolean).join(' + ') + '）');
+      continue;
+    }
+    if (!CFG.claimFreeGift) { pend.push((a.id || '?') + ' 可补领（已关闭自动补领）'); continue; }
+    // 进度已满但没领 —— 自动补领，报文按前端三种可能形状依次尝试
+    for (const body of [
+      { actionType: '1', taskid: '2191', award_id: a.id },
+      { actionType: '1', taskid: '2191', gift_id: a.id },
+      { actionType: '1', taskid: '2191' }
+    ]) {
+      const cr = await checkRisk(acc, '2191');
+      if (!cr.tk) break;
+      body.tk = cr.tk;
+      const r = await post(acc, P.submit, body, {});
+      if (okOf(r)) {
+        const dd = dataOf(r) || {};
+        const aw = dd.awards || {};
+        claimed += 1;
+        coins += Number(aw.coins || a.award_coins || 0);
+        console.log(tag + ' [成功] 免费领补领 ' + (a.id || '') + ' ' + (a.name || '') + '  +' + Number(a.award_coins || 0) + ' 金币');
+        break;
+      }
+      await sleep(300);
+    }
+    await sleep(300);
+  }
+  return { need, claimed, coins, pend, skipped: false };
+}
+
+async function fetchLottery(acc) {
+  const r = await get(acc, P.lotteryInfo, {});
+  const d = dataOf(r);
+  const st = (d && d.state) || {};
+  const lty = st.lottery || {};
+  return {
+    ok: okOf(r),
+    chances: Number(lty.chances || 0),
+    done: Number(st.done_count || 0),
+    max: Number(st.max_done_count || 0),
+    err: errOf(r)
+  };
+}
+
+async function fetchGifts(acc) {
+  const r = await get(acc, P.giftList, {});
+  const d = dataOf(r);
+  const groups = (d && d.list) || [];
+  const flat = [];
+  for (const g of groups) for (const it of (g.gift_list || [])) flat.push(it);
+  const can = flat.filter(x => x.can_excharge && Number(x.remain_num || 0) > 0);
+  return { ok: okOf(r), total: flat.length, canList: can, err: errOf(r) };
+}
+
 /* ==================== 单账号主流程（只签到+任务，不含提现） ==================== */
 async function runAccount(acc, idx, total) {
   const tag = '[' + acc.remark + ']';
   const N = [];
+  let fgLine = '';
   N.push('👤 ' + acc.remark + ' · ' + maskUid(acc.userid));
   console.log('');
   console.log('='.repeat(56));
@@ -401,10 +492,21 @@ async function runAccount(acc, idx, total) {
       if (max > 0 && done >= max) { console.log(tag + ' 跳过 ' + name + '(' + taskid + ') 已完成 ' + done + '/' + max); continue; }
       if (p.open === 0) { console.log(tag + ' 跳过 ' + name + '（未开放）'); continue; }
 
-      // 2191 免费领：需要广告票据，协议侧无法伪造，仅记录
+      // 2191 免费领：算广告缺口 + 进度满了自动补领
       if (taskid === '2191') {
-        skipped.push('惊喜好礼(2191)：需真机观看广告，票据不可伪造');
-        console.log(tag + ' [跳过] 惊喜好礼随心选(2191)：需真机观看广告');
+        const fg = await handleFreeGift(acc, t, tag);
+        if (fg.skipped) continue;
+        if (fg.claimed) {
+          doneTasks += fg.claimed; taskCoins += fg.coins;
+          console.log(tag + ' [成功] 免费领补领 ×' + fg.claimed + '  +' + fg.coins + ' 金币');
+          fgLine = '🎁 免费领 补领 ×' + fg.claimed + '  +' + fg.coins + ' 金币';
+        }
+        if (fg.need) {
+          console.log(tag + ' [跳过] 惊喜好礼(2191) 还差 ' + fg.need + ' 次广告（票据由广告平台签发，协议侧无法伪造）');
+          for (const line of fg.pend.slice(0, 6)) console.log(tag + '        · ' + line);
+          skipped.push('惊喜好礼(2191)：还差 ' + fg.need + ' 次广告');
+          fgLine = '🎁 免费领 还差 ' + fg.need + ' 次广告（需真机观看）';
+        }
         continue;
       }
 
@@ -413,7 +515,8 @@ async function runAccount(acc, idx, total) {
         const tiInfo = await fetchTaskInfo(acc, '1105');
         const st = tiInfo.state || {};
         if (st.next_award_time && st.server_time && Number(st.next_award_time) > Number(st.server_time)) {
-          console.log(tag + ' [等待] 定时领取金币(1105) 还差 ' + (Number(st.next_award_time) - Number(st.server_time)) + ' 秒');
+          console.log(tag + ' [等待] 定时领取金币(1105) 还差 ' + (Number(st.next_award_time) - Number(st.server_time)) +
+            ' 秒（每 ' + ((tiInfo.profile || {}).interval || 6) + ' 分钟一次，' + done + '/' + max + '）');
           continue;
         }
       }
@@ -442,8 +545,31 @@ async function runAccount(acc, idx, total) {
 
   if (doneTasks > 0) N.push('🎯 任务 ' + doneTasks + ' 次  +' + taskCoins + ' 金币');
   else N.push('🎯 任务 0 次（当日额度已满或未到点）');
+  if (fgLine) N.push(fgLine);
   if (skipped.length) {
     N.push('😴 待完成 ' + skipped.length + ' 项：' + skipped.slice(0, 3).map(s => String(s).split('：')[0]).join('、') + (skipped.length > 3 ? ' …' : ''));
+  }
+
+  // 3.5 只读巡检：抽奖机会 / 好礼兑换
+  if (CFG.showLottery) {
+    const lot = await fetchLottery(acc);
+    if (lot.ok) {
+      console.log(tag + ' 抽奖机会 ' + lot.chances + '（本日已抽 ' + lot.done + '/' + lot.max + '）');
+      if (lot.chances > 0) N.push('🎰 抽奖机会 ' + lot.chances + ' 次（需 App 内抽）');
+    } else {
+      console.log(tag + ' [警告] lottery/info：' + lot.err);
+    }
+  }
+  if (CFG.showGift) {
+    const gf = await fetchGifts(acc);
+    if (gf.ok) {
+      const cheapest = gf.canList.slice().sort((a, b) => Number(a.coins || 0) - Number(b.coins || 0))[0];
+      console.log(tag + ' 可兑换好礼 ' + gf.canList.length + ' 项 / 共 ' + gf.total + ' 项' +
+        (cheapest ? '，最低 ' + cheapest.coins + ' 金币换「' + cheapest.name + '」' : ''));
+      if (cheapest) N.push('🎁 好礼可兑 ' + cheapest.coins + ' 金币换「' + cheapest.name + '」');
+    } else {
+      console.log(tag + ' [警告] gift/list：' + gf.err);
+    }
   }
 
   // 4. 结算

@@ -1,5 +1,8 @@
 // 莱充｜Loon 统一执行版｜自动判断任务状态 + 完善通知日志
-// 原作者：TG@ZenMoFiShi；本文件仅做Loon适配。
+// 原作者：TG@ZenMoFiShi；
+
+request if ${url} ~= /^https:\/\/saas\.laichon\.com\/api\/app\/.*/i then script("LaiChong.js") with tag="莱充捕获CK"
+
 const LC_NAME = "莱充";
 const LC_STORE = "laichon_qx_auth_v1";
 const LC_HOST = "https://saas.laichon.com/api/app";

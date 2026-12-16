@@ -1,8 +1,5 @@
-// 星星充电 签到与星积分任务 —— Loon 版（由 QX 脚本迁移，业务逻辑不变）
+// 星星充电 签到与星积分任务 —— Loon 版
 // 原作者：TG@ZenMoFiShi（https://github.com/ZenmoFeiShi/Qx）；本文件仅做 Loon 适配。
-// 适配：lyaxjt0420
-//
-// ===== Loon 插件配置（可直接导入 xxcd.plugin）=====
 // [Script]
 // # 凭证抓取：打开星星充电小程序「星积分」页时自动保存 CK
 // http-request ^https:\/\/gateway\.(sccncdn\.com|starcharge\.com)\/apph5\/.* script-path=xxcd.js, requires-body=false, tag=星星充电CK
@@ -11,9 +8,6 @@
 //
 // [MITM]
 // hostname = gateway.starcharge.com, gateway.sccncdn.com
-//
-// 说明：签名/加解密全部本地运算，不依赖联网算签；CK 有效期从 JWT 读取，剩余不足会提示刷新。
-// 用法：Loon 开启 MITM 并装好证书 → 打开对应小程序一次完成抓取 → 收到「CK 已保存」通知即可定时跑。
 //
 
 const XXCD_NAME = "星星充电";

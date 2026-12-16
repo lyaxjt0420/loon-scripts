@@ -1,8 +1,8 @@
 /*
- * 巴奴毛肚火锅 · 自然农场（每日照料 / 能量）—— Loon 版 v6
+ * 巴奴毛肚火锅 · 自然农场（每日照料 / 能量）—— Loon
  * 逆向依据：94_1797417727606.har（farm.binguo.me / bn-farm.binguo.me）
- *          95_/96_ HAR 中的 bps.banu.cn 明文埋点事件流
- * 适配：lyaxjt0420  2026-12-16
+ *          95_/96_ HAR 中的 bps.banu.cn 
+ * 适配：lyaxjt0420  2026-11-5
  *
  * 接口要点：
  *   POST /api/farm/user/login        body=明文JSON{member_id,unionid,pid,source}
@@ -10,15 +10,7 @@
  *   GET  /api/farm/order/status?id=<oid>   ← 必须带 id，缺了会报 "id" 是必需的
  *   POST /api/farm/order/daily       body={id:<oid>,type:1,act:1~4}  每 act 冷却 3 小时
  *   鉴权：请求头 authorization: <token>
- *
- * v6 变更：
- *   1. 修 status 必须带 ?id=<oid>（v5 没带，导致 "id" 是必需的）
- *   2. CK 结构升级为 {token,oid,mid,unionid,name}，按 member_id 去重
- *      （每次 login 都会签发新 token，按 token 去重会把同一账号存成多个）
- *   3. 账号名改用 member_id / oid 脱敏显示，不再显示 token 片段
- *   4. token 失效时用 member_id+unionid 自动换新 token 重试一次
- *   5. 无 oid 的陈旧 CK 自动清理，避免每次跑都失败
- *
+
  * Loon 填写（脚本类型：请求）：
  *   条件：URL 正则匹配 ~=  ^https:\/\/bps\.banu\.cn\/api\/event
  *   Flag i 勾选 / 需要 Body 开 / 二进制 Body 关 / 超时 20

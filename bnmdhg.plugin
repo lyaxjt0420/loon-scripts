@@ -1,0 +1,18 @@
+#!name = 巴奴毛肚火锅 · 自然农场
+#!desc = 自然农场每日照料（喂草/清洁/体检/喂水，冷却3小时）· 打开小程序自动抓 CK。注意：仅支持农场，会员每日签到不支持（微信云托管加密通道，Loon 无法复刻）
+#!author = lyaxjt0420
+#!homepage = https://github.com/lyaxjt0420/loon-scripts
+#!system = iOS,iPadOS
+#!loon_version = 3.5.3
+#!date = 2026-12-16
+#!tag = 农场,照料
+#!type = normal
+
+[Script]
+
+http-request ^https:\/\/bps\.banu\.cn\/api\/event script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/bnmdhg.js, requires-body=true, tag=巴奴农场抓取CK, timeout=20
+cron "0 0,3,6,9,12,15,18,21 * * *" script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/bnmdhg.js, tag=巴奴农场照料, enabled=true
+
+[Mitm]
+
+hostname = %APPEND% bps.banu.cn, farm.binguo.me, bn-farm.binguo.me

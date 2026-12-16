@@ -6,6 +6,39 @@ Loon用的脚本合集：签到刷量 + 抓 Cookie。仓库扁平结构，一个
 
 ---
 
+## 巴奴毛肚火锅 · 自然农场（`bnmdhg.js` / `bnmdhg.plugin`）
+
+**当前只支持「自然农场照料」。会员每日签到不支持，脚本里也没有这部分逻辑。**
+
+| 功能 | 状态 | 说明 |
+|---|---|---|
+| 自然农场照料（喂草 / 清洁 / 体检 / 喂水） | ✅ 支持 | 每个动作独立冷却 3 小时，+50 能量，一轮 4 个动作 = 200 能量 |
+| 打开小程序自动抓 CK | ✅ 支持 | 从 `bps.banu.cn` 的明文埋点事件体里取 `member_id`/`unionid`，自动换 token，不用进农场页 |
+| 会员每日签到 / 成长值 | ❌ 不支持 | 走微信云托管加密通道，Loon 侧无法复刻，原因见下 |
+
+### 为什么会员签到做不了
+
+签到接口（`GET https://cloud.banu.cn/api/sign-in/days`、`POST https://cloud.banu.cn/api/sign-in/growth/secure`）并不是直接调的，实际经由微信云托管网关转发：
+
+1. **真实入口是加密网关**：`https://a1da47984-wx621112590b635086.sh.wxgateway.com/__wx__/call?token=110_...`。请求体和响应体都是 `0x0030` 开头的 AES 级密文，不是 JSON，长度均为 2+16 的倍数。
+2. **直连一律被拒**：绕过网关直接请求 `cloud.banu.cn`，返回 `{"code":5005,"message":"INVALID CHANNEL","success":false}`；补上 `X-WX-SERVICE`、`X-WX-SOURCE: wx_client`、`X-WX-OPENID`、`channel=wxapp` 等各种组合结果相同；在网关上走明文路径 `/api/...` 直接 404。
+3. **密文重放拿不到结果**：用抓包中的二进制 body 重放，网关返回 200 和正常长度的密文，说明服务端接受重放；但响应同样加密，且同一请求两次响应的字节不同（随机 IV），无法判读是否签到成功。
+4. **密钥解不出来**：试过 `md5(token)`、`sha256(token)[:16]`、`md5(appid)`、`md5(host)`、token 片段、AES-128-CBC 配零 IV / 密文头作 IV 等 20 多种派生，全部失败——密钥在小程序运行时环境里动态下发。
+5. **Loon 的能力也够不上**：即便解开，`$request.body` 在 Loon 里是字符串，发不出二进制 body，这条链路无法在 Loon 内复刻。
+
+结论：签到只能在微信小程序里手动点，脚本只负责自然农场。
+
+### 安装
+
+1. Loon → 配置 → 插件 → 添加 `https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/bnmdhg.plugin`
+2. 打开一次「巴奴毛肚火锅」小程序（进农场页效果最好），脚本会自动抓 `member_id` 并换取 token，存到本地 `binguo_farm_ck`
+3. 之后每 3 小时（0/3/6/9/12/15/18/21 点）自动照料一轮；全部冷却中时不弹通知，只写日志
+
+> 抓不到包时的替代办法：编辑「巴奴农场抓取CK」这条脚本，在**字符串参数**里填 `member_id|unionid`，手动运行一次即可换到 token，之后清空参数也不影响。
+> MITM 主机名只能包含 `bps.banu.cn, farm.binguo.me, bn-farm.binguo.me`，**不要**加 `cloud.banu.cn` 或 `*.sh.wxgateway.com`，否则小程序会被解密拦坏、页面报「请求失败，请稍后重试~7」。
+
+---
+
 
 
 ## 免责声明

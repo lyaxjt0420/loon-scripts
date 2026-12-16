@@ -24,7 +24,6 @@ Loon用的脚本合集：签到刷量 + 抓 Cookie。仓库扁平结构，一个
 2. **直连一律被拒**：绕过网关直接请求 `cloud.banu.cn`，返回 `{"code":5005,"message":"INVALID CHANNEL","success":false}`；补上 `X-WX-SERVICE`、`X-WX-SOURCE: wx_client`、`X-WX-OPENID`、`channel=wxapp` 等各种组合结果相同；在网关上走明文路径 `/api/...` 直接 404。
 3. **密文重放拿不到结果**：用抓包中的二进制 body 重放，网关返回 200 和正常长度的密文，说明服务端接受重放；但响应同样加密，且同一请求两次响应的字节不同（随机 IV），无法判读是否签到成功。
 4. **密钥解不出来**：试过 `md5(token)`、`sha256(token)[:16]`、`md5(appid)`、`md5(host)`、token 片段、AES-128-CBC 配零 IV / 密文头作 IV 等 20 多种派生，全部失败——密钥在小程序运行时环境里动态下发。
-5. **Loon 的能力也够不上**：即便解开，`$request.body` 在 Loon 里是字符串，发不出二进制 body，这条链路无法在 Loon 内复刻。
 
 结论：签到只能在微信小程序里手动点，脚本只负责自然农场。
 

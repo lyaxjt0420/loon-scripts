@@ -1,8 +1,7 @@
-// 皖小能 & 芜湖充换电 自动签到 —— Loon 版（由 QX 脚本迁移，业务逻辑不变）
+// 皖小能 & 芜湖充换电 自动签到 —— Loon 版
 // 原作者：TG@ZenMoFiShi（https://github.com/ZenmoFeiShi/Qx）；本文件仅做 Loon 适配。
 // 适配：lyaxjt0420
 //
-// ===== Loon 插件配置（可直接导入 wxnwhchd.plugin）=====
 // [Script]
 // # 响应抓取：登录/刷新 token 接口返回的加密体里解出 access_token（必须开 requires-body）
 // http-response ^https:\/\/ahzhyy\.ahcce\.com\/api\/+recharge-(mini-program\/mt|mobile\/app)\/auth\/(appletLogin|token|appAuth) script-path=wxnwhchd.js, requires-body=true, tag=皖小能充换电登录态
@@ -13,9 +12,6 @@
 //
 // [MITM]
 // hostname = ahzhyy.ahcce.com
-//
-// 说明：签名/加解密全部本地运算，不依赖联网算签；CK 有效期从 JWT 读取，剩余不足会提示刷新。
-// 用法：Loon 开启 MITM 并装好证书 → 打开对应小程序一次完成抓取 → 收到「CK 已保存」通知即可定时跑。
 //
 
 const WXN_HOST = "https://ahzhyy.ahcce.com";

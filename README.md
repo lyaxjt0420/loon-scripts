@@ -40,6 +40,48 @@ Loon用的脚本合集：签到刷量 + 抓 Cookie。仓库扁平结构，一个
 
 
 
+## 淘宝淘金币（`taojinbi.js` / `taojinbi.plugin`）
+
+淘金币每天签到 + 做任务 + 自动领奖，一份脚本两用：请求类型抓 cookie，定时类型跑任务。
+
+| 功能 | 状态 | 说明 |
+|---|---|---|
+| 每日签到 + 领取签到奖励 | ✅ 支持 | `mtop.coingame.sign.calendar.pure.pc` / `mtop.coingame.collect.reward.pc` |
+| 任务面板 / 做任务 / 领奖 | ✅ 支持 | `scene.query` → `scene.trigger` → `scene.award`，sceneId `8676` |
+| 逛商品类任务（需点 3 次那种） | ✅ 支持 | `mtop.taobao.pc.growth.clickGoodsAd`，按 `needTimes` 补足次数 |
+| 金币余额 | ✅ 支持 | `mtop.taobao.pc.growth.taousertaocoin` |
+| 邀请好友 / 需真实下单的任务 | ❌ 不支持 | 服务端会回 SUCCESS 但状态不变，脚本会把它们列进「未完成」 |
+
+### 逆向要点
+
+1. **接口全在 mtop H5**：`https://h5api.m.taobao.com/h5/`，`appKey=12574478`，返回 JSONP（`mtopjsonp1({...})`），脚本按回调名剥壳。
+2. **签名不含密钥**：`sign = md5(_m_h5_tk 的 "_" 前段 & t & appKey & data)`，纯前端算法，不需要令牌密钥。
+3. **`_m_h5_tk` 是域专属 cookie**：只有 `h5api.m.taobao.com` 的请求才带。所以抓取脚本只匹配这个域；万一抓到的是别的域（比如 `acs.m.taobao.com`），脚本会用一个空 token 的探针请求换新 token（服务端回 `FAIL_SYS_TOKEN_EMPTY` 并下发 `set-cookie`），不会因此判成"无 cookie"直接退出。
+4. **每轮响应都可能刷新 token**：`tbAdoptSetCookie()` 在每次响应里发现新的 `_m_h5_tk` 就立即更新内存+持久化，避免中途失效。
+
+### 安装
+
+1. Loon → 配置 → 插件 → 添加 `https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/taojinbi.plugin`
+2. 打开淘宝 → 进「淘金币」页面刷两下，脚本自动抓 cookie 存到本地 `tb_taojinbi_cookie_v1`（日志会写 `收到新 _m_h5_tk(...)`）
+3. 之后每天 9:15 自动跑签到+任务+领奖；通知标题一行给结论（签到 / 任务进度 / 领奖金额 / 余额），正文只列未完成项
+
+> 手动验证：脚本列表里找到「淘金币签到任务」直接运行，不用等定时。
+> 多账号：目前一份存储只保存一份 cookie，切换账号需要重新抓取覆盖。
+
+### 排错
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| 抓取日志「cookie 已保存,长度 xxxx」，定时却「未找到可用 cookie」 | 命中的不是 h5api 域的请求，cookie 里没有 `_m_h5_tk` | 抓取正则改成 `^https:\/\/h5api\.m\.taobao\.com\/`；v3 已有探针兜底，一般不会再出现 |
+| 领奖显示「已领取(接口未回金额)」 | 该账号服务端只回 `ret`，不回金额字段 | 正常现象，金额看余额变化即可 |
+| 任务列表少几项 | 活动下线，`queryScene` 返回空数组 | 正常，脚本自动跳过 |
+| 报 `FAIL_SYS_TOKEN_EXOIRED` / `TOKEN_EMPTY` | `_m_h5_tk` 过期 | 重新打开淘金币页抓一次，或等脚本探针自愈 |
+| 「长时间未响应」 | Loon 单脚本超时 | 定时脚本超时设 300，脚本内部预算 150 秒会自动收尾 |
+
+---
+
+
+
 ## 免责声明
 
 本仓库中涉及任何解锁和解密分析的脚本仅用于资源共享和学习研究，不能保证其合法性、准确性、完整性和有效性，请根据情况自行判断。

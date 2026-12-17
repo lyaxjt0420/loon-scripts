@@ -1,0 +1,18 @@
+#!name = 淘宝淘金币
+#!desc = 淘金币每日签到 + 逛商品/浏览任务 + 自动领奖，浏览器抓不到 _m_h5_tk 时用探针自动换取 · 打开淘宝自动抓 cookie
+#!author = weiyongling（原作） | 适配：lyaxjt0420
+#!homepage = https://github.com/lyaxjt0420/loon-scripts
+#!system = iOS,iPadOS
+#!loon_version = 3.5.3
+#!date = 2026-12-17
+#!tag = 签到,淘金币
+#!type = normal
+
+[Script]
+
+http-request ^https:\/\/h5api\.m\.taobao\.com\/ script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/taojinbi.js, requires-body=false, tag=淘金币抓Cookie, timeout=20
+cron "15 9 * * *" script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/taojinbi.js, tag=淘金币签到任务, timeout=300, enabled=true
+
+[Mitm]
+
+hostname = %APPEND% h5api.m.taobao.com, huodong.taobao.com

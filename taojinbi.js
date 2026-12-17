@@ -1,8 +1,7 @@
 /*
  * 淘宝淘金币 · 每日签到 + 任务 —— Loon 版
- * 原脚本：weiyongling/weiyongling.github.io → qx/taojinbi/tb_cookie.js、tb_task.js
  * 原链接：https://raw.githubusercontent.com/weiyongling/weiyongling.github.io/main/qx/taojinbi/tb_task.js
- * 适配：lyaxjt0420  2026-12-17
+ * 适配：lyaxjt0420  
  *
  * 接口体系（淘宝 mtop H5，appKey=12574478，host=h5api.m.taobao.com）：
  *   签到日历  mtop.coingame.sign.calendar.pure.pc
@@ -14,22 +13,8 @@
  *   查余额    mtop.taobao.pc.growth.taocoin.queryusertaocoin
  * 签名：md5(_m_h5_tk 前段 & t & 12574478 & data)，_m_h5_tk 取自 cookie
  *
- * Loon 填写（脚本 1 · 抓 cookie，脚本类型=请求）
- *   条件：URL 正则匹配 ~=  ^https:\/\/h5api\.m\.taobao\.com\/
- *   Flag i 勾选 / 需要 Body 关 / 二进制 Body 关 / 超时 20
- *   标签：淘金币抓Cookie   脚本文件名：taojinbi.js
- *   （不用写成 ^https?://*taobao.com/ 那么宽：acs.m.taobao.com 那类请求不带
- *     _m_h5_tk，命中只会多跑一次探针，脚本会自动合并保留已有的 token）
- *
- * Loon 填写（脚本 2 · 定时签到，脚本类型=定时）
- *   Cron：15 9 * * *       超时 300
- *   标签：淘金币签到任务    脚本文件名：taojinbi.js（同一份）
- *
  * MITM 主机名：h5api.m.taobao.com, huodong.taobao.com
  *
- * 版本：v3  2026-12-17
- *   - 领奖金额三级兜底解析（奖品类字段 → 文案"+N金币" → 泛金额字段），不再出现 "+? 金币"
- *   - 通知标题压成一行，正文只列未完成项与本轮合计，避免被系统截断
  */
 
 const TB_NAME = "淘金币签到任务";

@@ -1,0 +1,20 @@
+#!name = 拼多多百亿补贴打卡
+#!desc = 自动抓 CK + 每日自动打卡（积分）· 打开拼多多自动捕获 PDDAccessToken / anti-token
+#!author = TG@ZenmoFiShi（原作 QX） | 转换适配：lyaxjt0420
+#!homepage = https://github.com/lyaxjt0420/loon-scripts
+#!system = iOS,iPadOS
+#!loon_version = 3.5.3
+#!date = 2026-12-19
+#!tag = 签到,拼多多
+#!type = normal
+
+[Script]
+
+http-request ^https:\/\/m\.pinduoduo\.net\/ script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/pdddk.js, requires-body=false, tag=拼多多抓CK, timeout=20
+http-request ^https:\/\/api\.pinduoduo\.com\/api\/ script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/pdddk.js, requires-body=false, tag=拼多多抓CK-API, timeout=20
+http-request ^https:\/\/mobile\.yangkeduo\.com\/ script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/pdddk.js, requires-body=false, tag=拼多多抓CK-YKD, timeout=20
+cron "18 8 * * *" script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/pdddk.js, tag=拼多多打卡, timeout=300, enabled=true
+
+[Mitm]
+
+hostname = %APPEND% m.pinduoduo.net, api.pinduoduo.com, mobile.yangkeduo.com

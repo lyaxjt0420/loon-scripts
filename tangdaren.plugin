@@ -1,0 +1,19 @@
+#!name = 汤小嘟养成记
+#!desc = 每日四项互动 + 分享 + 满级留养 + 空栏开盲盒 · 自动抓 wid/token
+#!author = lyaxjt0420
+#!homepage = https://github.com/lyaxjt0420/loon-scripts
+#!system = iOS,iPadOS
+#!loon_version = 3.5.3(1014)
+#!date = 2026-12-19
+#!tag = 签到,养宠
+#!type = normal
+
+[Script]
+
+cron "0 7 * * *" then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/tangdaren.js") with tag="汤小嘟签到", timeout=300
+request if ${url} ~= /^https?:\/\/[^\/]+\/h5\//i then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/tangdarenck.js") with tag="汤小嘟抓CK", requires_body=true, timeout=20
+response if ${url} ~= /^https?:\/\/[^\/]+\/h5\//i then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/tangdarenck.js") with tag="汤小嘟抓CK响应", requires_body=true, timeout=20
+
+[Mitm]
+
+hostname = %APPEND% *.weimobcloud.com, *.weimob.com, *.weimobwmc.com

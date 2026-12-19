@@ -38,6 +38,50 @@ Loon用的脚本合集：签到刷量 + 抓 Cookie。仓库扁平结构，一个
 
 ---
 
+## 汤小嘟养成记（`tangdaren.js` / `tangdarenck.js` / `tangdaren.plugin`）
+
+微盟代管的小程序养成游戏，签到入口在 `*.weimobcloud.com/h5/*`。原版是 Quantumult X 脚本（[@Xhy333](https://raw.githubusercontent.com/Xhy333/QuantumultX/refs/heads/main/ZDH/Tangdaren.js)），这里改成 Loon 版并拆成「抓 CK」和「定时任务」两份。
+
+| 功能 | 状态 | 说明 |
+|---|---|---|
+| 四项互动（打扫 / 喂食 / 抚摸 / 喂水） | ✅ 支持 | `/h5/task/complete`，`taskType` 取 `CLEAN/FEED/STROKE/WATER`，每项各加币 |
+| 分享任务 | ✅ 支持 | 同一接口 `taskType=SHARE`，实测 +30 币，可在 BoxJS 关掉 |
+| 满级小猪留养 | ✅ 支持 | `pigStatus===2` 的小猪调 `/h5/pig/collect` 收进图鉴 |
+| 空栏自动开盲盒 | ✅ 支持 | 猪栏有空格时调 `/h5/blindBox/draw`，只补空位不硬抽 |
+| 图鉴统计 / 兑换商品列示 | ✅ 支持 | `/h5/collection/statistics`、`/h5/exchange-product/page`，兑换只读不代兑 |
+| 抓 wid + token | ✅ 支持 | 请求/响应双向兜底，认不出 wid 时先按 token 模式存，下次自动补全 |
+| 原版请求加密（RSA-OAEP + AES-GCM） | ⚠️ 自动降级 | Loon 沙盒没有 `crypto.subtle`，走明文接口，实测登录与全部业务均可用 |
+
+### 安装
+
+1. Loon → 配置 → 插件 → 添加 `https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/tangdaren.plugin`
+2. 打开一次「汤小嘟养成记」小程序，进「我的」页停两秒，脚本自动抓 `wid` + `token`
+3. 之后每天 7:00 自动跑一轮（`cron "0 7 * * *"`），也可以手动点「汤小嘟签到」这条脚本立刻执行
+
+### 持久化键
+
+| 键 | 内容 |
+|---|---|
+| `QH_TDR` | 账号列表，`wid` 之间用 `&` 分隔；`#token` 表示只抓到 token 的模式 |
+| `QH_TDR_CK_<wid>` | 单账号明细 `{wid, token, savedAt, nickname, level}` |
+| `QH_TDR_autoInteract` | 四项互动开关，默认 `true` |
+| `QH_TDR_autoShare` | 分享开关，默认 `true`；风控敏感时置 `false` |
+| `QH_TDR_autoCollectFull` | 满级留养开关，默认 `true` |
+| `QH_TDR_autoDrawBox` | 空栏开盲盒开关，默认 `true` |
+| `QH_TDR_showExchange` | 通知里是否列兑换商品，默认 `true` |
+| `QH_TDR_concurrency` | 账号并发数，默认 `1`（Loon 下高并发容易偶发只读报错，别超过 3） |
+| `QH_TDR_DEBUG` | 填 `true` 打印抓包细节，排障用 |
+
+### 排障要点
+
+- **提示「未配置」**：说明 MITM 没生效或没进对页面。确认 MITM 里有 `*.weimobcloud.com`，且打开小程序后进的是「我的」或游戏首页（接口都在 `/h5/` 下）。
+- **只抓到 token 没有 wid**：正常现象。保持 token 模式下先跑，登录成功后脚本会把响应里的 `wid` 补进 `QH_TDR_CK_`，下次就是完整账号。
+- **登录失败 HTTP 200 但 `errcode` 非 0**：token 过期，把 `QH_TDR` 里对应 wid 删掉，重新进小程序抓一次。
+- **报 `Attempted to assign to readonly property`**：脚本里所有 headers 都用新对象拼装（`Object.assign({}, base, extra)`），不会碰 Loon 内置只读对象；如果你自己改过脚本，注意别直接给 headers 字面量赋值。
+- **分享容易黑号**：只想要币不要分享时，把 `QH_TDR_autoShare` 设 `false`。
+
+---
+
 
 
 ## 免责声明

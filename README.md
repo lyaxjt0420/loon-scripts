@@ -201,6 +201,64 @@ Loon用的脚本合集：签到刷量 + 抓 Cookie。仓库扁平结构，一个
 
 
 
+## 易行蜀道签到（`yixingshudao.js` / `yixingshudaoCK.js` / `yixingshudao.plugin`）
+
+原版是青龙 Python 脚本（[Doraemon-6/Doraemon-ql 的 `yixingshudao.py`](https://github.com/Doraemon-6/Doraemon-ql/blob/main/yixingshudao.py)），这里按 Loon 重写成两份 JS：一份抓 `Authorization`，一份定时签到。原脚本依赖 `notify.py` 推送和青龙环境，Loon 侧改为 `$notification.post` + `$persistentStore`。
+
+接口全在 `sdjtsjf.shudaodsj.com`（微信小程序，`appid=wxae3aa873b2dfd3b9`），纯 JSON + Bearer JWT，没有签名和加密，属于比较好接的一类。
+
+| 功能 | 状态 | 说明 |
+|---|---|---|
+| 自动抓 Token | ✅ 支持 | 任意 `/api/` 请求的 `Authorization: Bearer` 头自动落库，去重，多账号用 `@` 追加 |
+| 每日自动签到 | ✅ 支持 | 每天 8:10 先查概览，已签则跳过；未签则 `POST /benefit/check-in/user/submit`（`body={}`） |
+| 结果回填 | ✅ 支持 | 签到后复查概览与积分，通知给出「第 N 天｜连续 N 天｜+N 积分｜余额 N」 |
+| 多账号 | ✅ 支持 | `SDJTSJF_TOKEN` 里用 `@` 分隔，账号之间随机间隔 8~25 秒，避免连击风控 |
+| JWT 过期预判 | ✅ 支持 | 本地解 `payload.exp`，过期直接提示重抓，不发无效请求 |
+| 手机号脱敏 | ✅ 支持 | 通知里显示为 `138****8888`，昵称优先 |
+| 青龙推送通道（企微/TG/PushPlus） | ⚠️ 未移植 | Loon 只有系统通知，需要额外通道可自己接 Bark/Webhook |
+
+### 安装
+
+1. Loon → 配置 → 插件 → 添加 `https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/yixingshudao.plugin`
+2. 开启 MITM 并装好证书（主机名 `sdjtsjf.shudaodsj.com`）
+3. 微信打开「易行蜀道」小程序，手动点一次签到或进积分页，收到「抓CK成功」通知即完成
+4. 之后每天 8:10 自动签到；也可以在插件页手动运行「易行蜀道签到」立刻跑一次
+
+### 日志长这样
+
+```
+[易行蜀道签到] ━━━ 开始（2026-12-20 08:10:01）━━━
+[易行蜀道签到] 账号数：1
+[易行蜀道签到] ▶ 账号 1/1｜token eyJhbGciOiJ…（412 位）
+[易行蜀道签到]   → GET /app/appuser/info
+[易行蜀道签到]   ← HTTP 200
+[易行蜀道签到]   账号：Y642q·138****8888
+[易行蜀道签到]   → GET /benefit/check-in/user/overview
+[易行蜀道签到]   ← HTTP 200
+[易行蜀道签到]   → POST /benefit/check-in/user/submit
+[易行蜀道签到]   ← HTTP 200
+[易行蜀道签到]   ✓ 签到成功｜第 1 天｜连续 1 天｜+10｜余额 10
+[易行蜀道签到] ━━━ 结束：1/1 成功（6.4 秒）━━━
+```
+
+### 持久化键
+
+| 键 | 内容 |
+|---|---|
+| `SDJTSJF_TOKEN` | 账号 Token，多账号 `@` 分隔（抓 CK 脚本自动维护） |
+| `SDJ_DELAY_MIN` | 账号间隔下限秒，默认 `8` |
+| `SDJ_DELAY_MAX` | 账号间隔上限秒，默认 `25` |
+| `SDJ_TIMEOUT` | 单请求超时毫秒，默认 `20000` |
+
+### 排障要点
+
+- **日志里全是 `HTTP 0`**：这是最典型的一个坑。十有八九是请求头字段用了**排版软连字符 `U+2011`**（`TENANT‑ID`、`CLIENT‑TOC`、`hwup‑version` 长得和半角一样，肉眼看不出来），Loon 构造请求时直接失败。确认这三处都是 ASCII 半角 `-`。改完仍为 0，再查 Cron 环境网络：把「易行蜀道签到」手动执行一次，手动通、定时不通就是后台网络权限/代理问题。
+- **`401` / `424` / `403`**：Token 过期或换了登录态。回小程序触发一次请求，抓 CK 脚本会用新 Token 追加；旧的可直接在持久化里删掉。
+- **提示「今日已签到」**：概览接口 `checkedIn=true`，属正常，不会重复调签到接口。
+- **`签到未成功 code=…`**：接口通了但业务拒绝，多为活动未开放、当日次数用尽或账号风控，看通知里的 `msg`。
+- **抓不到 Token**：MITM 没开或没信任证书；也可能只是打开了小程序首页，没触发 `/api/` 请求——进签到页点一下才行。
+- **多账号追加不上**：抓 CK 脚本按 Token 去重，同一账号同一登录态不会重复写，属预期行为。
+
 ## 免责声明
 
 本仓库中涉及任何解锁和解密分析的脚本仅用于资源共享和学习研究，不能保证其合法性、准确性、完整性和有效性，请根据情况自行判断。

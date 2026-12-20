@@ -1,0 +1,20 @@
+#!name = 美的服务签到
+#!desc = 自动抓 CK + 每日 09:10 自动签到（积分）· 打开「美的服务」小程序自动捕获 ucAccessToken
+#!author = TG@ZenMoFiShi（原作 QX） | 转换适配：lyaxjt0420
+#!homepage = https://github.com/lyaxjt0420/loon-scripts
+#!system = iOS,iPadOS
+#!loon_version = 3.5.3(1014)
+#!date = 2026-12-20
+#!tag = 签到,美的
+#!type = normal
+
+[Script]
+
+http-response ^https:\/\/mcsp\.midea\.com\/api\/cms_bff\/mcsp-uc-mvip-bff\/app\/login\/wx\/mini\/getLoginInfo\.do script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/midea.js, requires-body=true, tag=美的抓CK-登录, timeout=20
+http-request ^https:\/\/mcsp\.midea\.com\/api\/ script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/midea.js, requires-body=false, tag=美的抓CK, timeout=20
+http-request ^https:\/\/mcsp-api\.midea\.com\/api\/ script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/midea.js, requires-body=false, tag=美的抓CK-API, timeout=20
+cron "10 9 * * *" script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/midea.js, tag=美的服务签到, timeout=300, enabled=true
+
+[Mitm]
+
+hostname = %APPEND% mcsp.midea.com, mcsp-api.midea.com

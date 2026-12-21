@@ -259,6 +259,67 @@ Loon用的脚本合集：签到刷量 + 抓 Cookie。仓库扁平结构，一个
 - **抓不到 Token**：MITM 没开或没信任证书；也可能只是打开了小程序首页，没触发 `/api/` 请求——进签到页点一下才行。
 - **多账号追加不上**：抓 CK 脚本按 Token 去重，同一账号同一登录态不会重复写，属预期行为。
 
+## 悦马星空签到（`ymxk.js` / `ymxk.plugin`）
+
+原版是 Quantumult X 脚本（[ZenmoFeiShi/Qx 的 `ymxk.js` v1.0.0](https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/ymxk.js)），这里转成 Loon 版：`$prefs` → `$persistentStore`、`$task.fetch` → `$httpClient`（Promise 包装）、`$notify` → `$notification.post`；`[rewrite_local]` 拆成 `http-request` / `http-response`，`[task_local]` 换成 `cron`（QX 的 `require-devices` 设备锁 Loon 不支持，已去掉）。业务逻辑与原脚本一致。
+
+长安马自达小程序（`appid=wxb3abba27d7a448ed`），接口在 `appapi.changan-mazda.com.cn`。这个脚本比较特别的是**CK 能自己续**：抓包时顺手存了 `phone` + `wxOpenid`，token 失效后直接用 `mobileLogin` 重新换一个，不用回小程序重新登录。
+
+| 功能 | 状态 | 说明 |
+|---|---|---|
+| 自动抓 CK | ✅ 支持 | `http-request` 从任意 `Authorization: Bearer` 头取 token |
+| 登录响应兜底 | ✅ 支持 | 解析 `mobileLogin(V2)` / `current/user` / `usernameForWxV2` 响应，补 `token`、`refresh_token`、`phone`、`openid`、`userId`、`memberId` |
+| CK 自动续期 | ✅ 支持 | 401 或 `Invalid access token` 时用手机号 + openid 重新登录，成功后重放原请求，不打断任务 |
+| 每日自动签到 | ✅ 支持 | 每天 8:30 查状态 → 未签则签到 → 复查，通知给出获得积分与当前积分 |
+| 已签到识别 | ✅ 支持 | `checkUserSignin` 返回 `true` 即视为已签，只保活 CK 不重复签到 |
+| 积分查询 | ✅ 支持 | `getUserPointInfo` 取 `usablePoint` |
+| 防重复通知 | ✅ 支持 | 每天只在首次运行时推一次，`lastAuthNotify` / `lastNotifyDate` 按日去重 |
+| QX 设备锁 | ⚠️ 未移植 | `require-devices` Loon 无对应能力，多设备会各自跑，靠入库时间与 CK 状态天然幂等 |
+
+### 安装
+
+1. Loon → 配置 → 插件 → 添加 `https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/ymxk.plugin`
+2. 开启 MITM 并装好证书（主机名 `appapi.changan-mazda.com.cn`）
+3. 微信打开「悦马星空」小程序，进「我的」页（会触发 `current/user`），收到「CK 获取成功」或「CK 已更新」通知即完成
+4. 之后每天 8:30 自动签到；也可以在插件页手动运行「悦马星空签到」立刻跑一次
+
+### 日志长这样
+
+```
+[悦马星空] ━━━ 开始（2026-12-21）━━━
+[悦马星空] CK：a1b2c3d4…（312 位）｜有效期至 2026-12-21 13:54
+[悦马星空] 用户：138****8000
+[悦马星空] 签到状态：未签到
+[悦马星空] 签到成功 +5
+[悦马星空] ━━━ 结束：✅ 签到成功 +5 积分｜当前积分：1234.57｜CK 有效期至：2026-12-21 13:54 ━━━
+```
+
+CK 失效时：
+
+```
+[悦马星空] CK 校验失败：Invalid access token
+[悦马星空] 自动刷新 CK 成功（新凭证）
+[悦马星空] 签到状态：未签到
+[悦马星空] 签到成功 +5
+```
+
+### 持久化键
+
+| 键 | 内容 |
+|---|---|
+| `ymxk_qx_state_v1` | 全量状态：`token` / `tokenAt` / `expiresAt` / `refreshToken` / `phone` / `openid` / `userId` / `memberId` / `lastNotifyDate` / `lastSignedDate` / `lastAuthNotify` |
+
+> 想换账号：直接删掉这个键，回小程序重新进「我的」页抓一次。
+
+### 排障要点
+
+- **提示「尚未获取 CK」**：MITM 没生效，或只是打开了小程序首页没触发 `/api/` 请求。确认证书已信任，进「我的」页停两秒。
+- **「CK 已失效，请打开小程序重新登录」**：`phone`/`openid` 还没抓到，自动续期走不通。手动进一次小程序登录，这两个字段会被补上，之后就能自己续了。
+- **一直提示「今日已签到」但小程序显示没签**：看日志里 `checkUserSignin` 的原始返回，多为 `userId` 与当前登录态不匹配（换过账号），删 `ymxk_qx_state_v1` 重抓。
+- **「签到失败：xxx」**：接口拒绝的具体原因原样带在通知里，多为活动未开始或账号风控。
+- **积分显示「查询失败」**：`memberId` 缺失或接口临时异常，不影响签到本身。
+- **cron 偶尔超时**：插件里留了 `timeout=300`，脚本内部单请求 20 秒超时，别把 cron 这条改小。
+
 ## 免责声明
 
 本仓库中涉及任何解锁和解密分析的脚本仅用于资源共享和学习研究，不能保证其合法性、准确性、完整性和有效性，请根据情况自行判断。

@@ -441,6 +441,56 @@ CK 失效时：
 
 ---
 
+## WeTalk 签到与视频奖励（`wetalk.js` / `wetalk.plugin`）
+
+原版是 Quantumult X 脚本（[ZenmoFeiShi/Qx](https://github.com/ZenmoFeiShi/Qx) 的 `wetalk.js` v1.0.1），这里转成 Loon 版：`$prefs` → `$persistentStore`、`$task.fetch` → `$httpClient`（Promise 包装）、`$notify` → `$notification.post`；`[rewrite_local]` 拆成 `[Script] http-request / http-response`，`[task_local]` 换成 `[Script] cron`（QX 的 `require-devices` Loon 不支持，已去掉）。业务逻辑与原脚本一致，多账号共用一份 CK 存储。
+
+| 功能 | 状态 | 说明 |
+|---|---|---|
+| 自动抓 CK | ✅ 支持 | 从 `queryBalanceAndBonus`/`getProfile`/`getInviteCode`/`queryInviteInfo` 四个接口 URL 里取 `callpin`/`uniquedeviceid`/`email`，连同请求头一起按账号存下，支持多账号；Cookie 等敏感头会被剔除 |
+| 每日自动签到 | ✅ 支持 | 先查余额与签到状态，`isallowcheckin=false` 时只提示 `notallowcheckinreason`，不发无效请求 |
+| 5 次视频奖励 | ✅ 支持 | 每次间隔 30 秒（太快会判无效），单次失败立即停止并汇总「成功 N/5」；`isallowvideobonus=false` 时整体跳过 |
+| 邀请码回填 | ✅ 支持 | 抓 `getInviteCode` 响应自动存邀请码，`canSetInviter=true` 的账号在任务中自动 `setInviter` |
+| 出口策略 | ⚠️ 平台差异 | QX 的 `policy`/`direct` 在 Loon 无效，脚本一律走 Loon 默认路由；`retcode 100008` 会在通知里提示换节点 |
+| 异常提示 | ✅ 分级 | `retcode` 业务错误与网络错误分开表述，避免误判成 CK 失效 |
+| 日志 | ✅ 分级 | `▶` 步骤 / `✓` 成功 / `!` 警告 / `✗` 错误 / `🔔` 通知 / `━━━` 收尾；每接口带耗时与 `retcode`，账号邮箱脱敏 |
+
+### 安装
+
+1. Loon → 配置 → 插件 → 添加 `https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/wetalk.plugin`
+2. 开启 MITM 并装好证书，打开 WeTalk App 进入「我的」页等余额加载完成，收到「CK 已获取」通知即完成（多账号就切账号各进一次）
+3. 之后每天 8:55 自动签到并领 5 次视频奖励；也可以在插件页手动运行「WeTalk签到与5次视频」立刻跑一次
+
+### 日志长这样
+
+```
+[WeTalk] ━━━ WeTalk 签到与视频奖励 v1.0.1 开始 ━━━
+[WeTalk] 触发：定时任务（CRON）｜日期：2026-12-23 08:55:12
+[WeTalk] queryBalanceAndBonus -> HTTP 200｜retcode=0｜131ms
+[WeTalk] checkIn -> HTTP 200｜retcode=0｜142ms
+[WeTalk] videoBonus -> HTTP 200｜retcode=0｜150ms
+...
+[WeTalk] 🔔 通知：执行完成（1 个账号）｜a@b.com / 出口：默认路由 / 余额：100 Coins / 签到：成功，+0.5 Coins / 视频 1/5：+0.3 Coins ... / 视频合计：成功 5/5，+1.5000 Coins / 最新余额：102 Coins（+2.0000）
+[WeTalk] ━━━ 结束（总耗时 2.3s） ━━━
+```
+
+### 持久化键
+
+| 键 | 内容 |
+|---|---|
+| `wetalk_loon_accounts_v3` | `{账号ID: {raw, headers, ua, label, updatedAt, policy}}`，多账号按 `MD5(callpin|uniquedeviceid)` 前 12 位分组 |
+| `wetalk_loon_inviter` | 抓到的邀请码，供 `setInviter` 回填 |
+
+### 排障要点
+
+- **提示「需要重新获取 CK」**：MITM 没生效或没进过「我的」页。确认 MITM 含 `api.wetalkapp.com`，打开 App 等余额加载完成。
+- **`retcode 100008`**：出口 IP 被风控。Loon 不能按请求切直连，把 `api.wetalkapp.com` 的规则换到其它节点再跑。
+- **视频只成功一部分**：正常，隔 30 秒仍被拒说明当日额度已用完，通知里的「成功 N/5」即实领次数。
+- **签名相关报错**：脚本已把 MD5 入口做 UTF-8 预处理（原版直接按 `charCodeAt` 取字节，参数带中文会算错），若仍报错请确认设备时间准确（`signDate` 用 UTC）。
+- **cron 超时**：签到 + 5 次视频约 2 分半，插件里已给 cron 留 `timeout=300`，别改小。
+
+---
+
 ## 免责声明
 
 本仓库中涉及任何解锁和解密分析的脚本仅用于资源共享和学习研究，不能保证其合法性、准确性、完整性和有效性，请根据情况自行判断。

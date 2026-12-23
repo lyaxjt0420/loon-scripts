@@ -385,6 +385,62 @@ CK 失效时：
 - **响应体是乱码**：说明 `autoLogin` 的响应没解密成功，检查 `Content-Type` 和 MITM 是否真的解开了 HTTPS；这条接口只走 App，小程序侧看不到。
 - **cron 超时**：脚本内单请求 25 秒超时，领奖之间还有 1.2 秒间隔，插件里已给 `timeout=300`，别调小。
 
+## T3打车签到与福气任务（`t3.js` / `t3.plugin`）
+
+原版是 Quantumult X 脚本（[ZenmoFeiShi/Qx](https://github.com/ZenmoFeiShi/Qx) 的 `t3.js` v1.0.0），这里转成 Loon 版：`$prefs` → `$persistentStore`、`$task.fetch` → `$httpClient`（Promise 包装，20s 超时）、`$notify` → `$notification.post`；`[rewrite_local]` 拆成 `[Script] http-response / http-request`，`[task_local]` 换成 `[Script] cron`（QX 的 `require-devices` Loon 不支持，已去掉）。业务逻辑与原脚本一致。
+
+| 功能 | 状态 | 说明 |
+|---|---|---|
+| 自动抓 CK | ✅ 支持 | `wpn/checkLogin` 响应里取 `token`/`refreshToken`/`uuid`/`mobile`；任意 `passenger.t3go.cn` 请求头里的 `token`、URL 里的 `miniToken`/`token` 也兜底捕获；请求体里的 `cityCode`/`lat`/`lng` 一并存下，用于签到定位 |
+| 每日自动签到 | ✅ 支持 | 每天 9:18 先查 `sign/pageData`，未签则带风控 token 调 `sign/signIn`；`31000` 视为已签到不重复请求，`31001` 视为活动结束 |
+| 访问任务 | ✅ 支持 | 自动 `queryTodayVisit` → 未上报则 `addVisit`（每日访问福气） |
+| 任务中心 | ✅ 支持 | 按 `buttonStatus` 分流：`0` 领任务包、`1` 自动完成（仅 `SHARE_SOMETHING`/`INTEREST_T3_WE_CHAT_ACCOUNT`/`APP_OPEN_PUSH`/`BROWSE_PAGE`/`OPEN_FOOT_PRINT`）、`2` 领奖励；最多 4 轮，每轮间隔 1.5s |
+| 待到账福气 | ✅ 支持 | 按 `journeyId` 逐笔 `receiveScore`，批量场景回退 `receiveAllScore` |
+| 福气兑换查询 | ✅ 支持 | `scoreExchange` + 福利商城 `page/info`→`page/resource`，按所需福气升序列出可兑换项，余额不足时给差额 |
+| CK 过期自动续期 | ✅ 支持 | `4012/4018/4019/4020/4021/4117` 判失效，依次尝试 4 个 `refreshToken` 端点，成功则重试一次 |
+| 日志 | ✅ 分级 | `▶` 步骤 / `✓` 成功 / `!` 警告 / `✗` 错误 / `🔔` 通知 / `━━━` 收尾；每接口带耗时，CK 脱敏 |
+
+### 安装
+
+1. Loon → 配置 → 插件 → 添加 `https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/t3.plugin`
+2. 开启 MITM 并装好证书，微信打开「T3打车」小程序进入「省钱中心」页一次，收到「CK 获取成功」通知即完成
+3. 之后每天 9:18 自动签到并跑福气任务；也可以在插件页手动运行「T3打车签到」立刻跑一次
+
+### 日志长这样
+
+```
+[T3打车] ━━━ T3打车签到与福气任务 v1.0.0 开始 ━━━
+[T3打车] 触发：定时任务（CRON）｜日期：2026-12-23
+[T3打车] /api/v1/sm/v3/pageCfg -> 200｜120ms
+[T3打车] /api/integral/detail/queryAccount -> 200｜86ms
+[T3打车] /api/v1/sign/pageData -> 200｜95ms
+[T3打车] /api/v1/sign/signIn -> 200｜143ms
+[T3打车] /api/v1/sign/queryTodayVisit -> 200｜72ms
+[T3打车] /api/integral/detail/receiveScore -> 200｜78ms
+[T3打车] /api/taskCenter/findTaskOrAcquiredListForTb -> 200｜110ms
+[T3打车] /api/taskCenter/receive -> 200｜88ms
+[T3打车] /api/taskCenter/reportEvent -> 200｜92ms
+[T3打车] 签到：成功 +15 福气（连续 1 天） | 任务：领任务 6 个，完成 4 个 | 需手动：支付订单 | 当前余额：165 福气（本轮 +165）
+[T3打车] 🔔 通知：今日 +165 福气｜签到：成功 +15 福气（连续 1 天） / 任务：领任务 6 个，完成 4 个 / 需手动：支付订单 / 当前余额：165 福气（本轮 +165）
+[T3打车] ━━━ 结束（总耗时 5.3s） ━━━
+```
+
+### 持久化键
+
+| 键 | 内容 |
+|---|---|
+| `t3_loon_state_v1` | `{token, refreshToken, uuid, mobile, cityCode, lat, lng, grayVersion, updatedAt, lastRun, lastResult, lastLoginNotify}`，全量状态都在这一个键里 |
+
+### 排障要点
+
+- **提示「未获取 CK」**：MITM 没生效或没真正登录。确认 MITM 含 `passenger.t3go.cn`，再进「T3打车」小程序「省钱中心」页，触发 `checkLogin` 请求。
+- **提示「CK 已失效」**：4 个续期端点都没换到新 token，删掉 `t3_loon_state_v1` 重新进小程序抓一次。
+- **一直报「需手动：支付订单」**：这类要真实下单的任务脚本不会代做，属正常，做一单后奖自动可领。
+- **签到报「活动已结束」**（`31001`）：活动下线，等官方新一期。
+- **cron 偶尔超时**：任务中心最多 4 轮、每轮间隔 1.5s，插件里已给 cron 留 `timeout=300`，别改小。
+
+---
+
 ## 免责声明
 
 本仓库中涉及任何解锁和解密分析的脚本仅用于资源共享和学习研究，不能保证其合法性、准确性、完整性和有效性，请根据情况自行判断。

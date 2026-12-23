@@ -1,0 +1,19 @@
+#!name = T3打车签到
+#!desc = 自动抓 CK + 每日 09:18 自动签到并完成福气任务（领任务 / 完成任务 / 领奖 / 领待到账福气）
+#!author = TG@ZenMoFiShi（原作 QX） | 转换适配：lyaxjt0420
+#!homepage = https://github.com/lyaxjt0420/loon-scripts
+#!system = iOS,iPadOS
+#!loon_version = 3.5.3(1014)
+#!date = 2026-12-23
+#!tag = 签到,T3打车,福气
+#!type = normal
+
+[Script]
+
+http-response ^https:\/\/passenger\.t3go\.cn\/cua-user-api-c\/api\/passenger\/v1\/wpn\/checkLogin script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/t3.js, requires-body=true, tag=T3抓CK-登录, timeout=20
+http-request ^https:\/\/passenger\.t3go\.cn\/ script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/t3.js, requires-body=true, tag=T3抓CK, timeout=20
+cron "18 9 * * *" script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/t3.js, tag=T3打车签到与福气任务, timeout=300, enabled=true
+
+[Mitm]
+
+hostname = %APPEND% passenger.t3go.cn

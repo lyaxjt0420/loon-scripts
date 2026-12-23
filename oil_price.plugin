@@ -1,0 +1,25 @@
+#!name = 今日油价
+#!desc = 每日推送指定地区油价与调价倒计时（省份 / 展示城市 / 日志详细程度 / 推送时间 均可在插件参数里改）
+#!author = lyaxjt0420
+#!homepage = https://github.com/lyaxjt0420/loon-scripts
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-23
+#!tag = 工具,油价
+#!type = normal
+
+[Argument]
+
+province = select,"陕西","北京","上海","天津","重庆","河北","山西","内蒙古","辽宁","吉林","黑龙江","江苏","浙江","安徽","福建","江西","山东","河南","湖北","湖南","广东","广西","海南","四川","贵州","云南","西藏","甘肃","青海","宁夏","新疆",type=string,tag=地区,desc=选择要查询的省份（直辖市选同名项）
+
+city = input,"自动",type=string,tag=展示城市,desc="自动"=用该省默认城市（如陕西→西安、广东→广州），也可自己填，仅影响通知标题与文案，不改数据口径
+
+level = select,"标准","简洁","详细","静默",type=string,tag=日志详细程度,desc=标准=分段日志+正文预览；简洁=只打关键行；详细=额外打印 URL/耗时/原始字段；静默=只推通知不打印日志
+
+cronExpr = input,"0 8 * * *",type=string,tag=推送时间,desc=5 段 cron：分 时 日 月 周（默认每天 8:00）
+
+enabled = switch,true,type=boolean,tag=启用
+
+[Script]
+
+cron ${cronExpr} then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/oil_price.js", {${province}, ${city}, ${level}}) with enable=${enabled}, timeout=60, tag="今日油价"

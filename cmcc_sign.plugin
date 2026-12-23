@@ -1,0 +1,23 @@
+#!name = 中国移动签到
+#!desc = 中国移动「签到有礼」自动签到 + 领奖 · 自动抓 CK，CK 失效时用 App 自动登录模板自助刷新 · 打开 App 或小程序自动抓取
+#!author = TG@ZenMoFiShi（原作） | 适配：lyaxjt0420
+#!homepage = https://github.com/lyaxjt0420/loon-scripts
+#!system = iOS,iPadOS
+#!loon_version = 3.5.3
+#!date = 2026-12-23
+#!tag = 签到
+#!type = normal
+
+[Script]
+
+http-request ^https:\/\/wx\.10086\.cn\/qwhdhub\/api\/mark\/ script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/cmcc_sign.js, requires-body=false, tag=移动签到抓活动CK, timeout=20
+http-response ^https:\/\/wx\.10086\.cn\/qwhdhub\/qwhdmark\/ script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/cmcc_sign.js, requires-body=true, tag=移动签到抓活动会话, timeout=20
+http-request ^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/cmcc_sign.js, requires-body=true, tag=移动签到抓AppToken, timeout=20
+http-response ^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/cmcc_sign.js, requires-body=true, tag=移动签到抓登录JWT, timeout=20
+http-request ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/cmcc_sign.js, requires-body=true, tag=移动签到抓登录模板, timeout=20
+http-response ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/cmcc_sign.js, requires-body=true, tag=移动签到抓模板响应, timeout=20
+cron "5 8 * * *" script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/cmcc_sign.js, tag=中国移动签到, timeout=300, enabled=true
+
+[Mitm]
+
+hostname = %APPEND% wx.10086.cn, client.app.coc.10086.cn

@@ -320,6 +320,71 @@ CK 失效时：
 - **积分显示「查询失败」**：`memberId` 缺失或接口临时异常，不影响签到本身。
 - **cron 偶尔超时**：插件里留了 `timeout=300`，脚本内部单请求 20 秒超时，别把 cron 这条改小。
 
+## 中国移动签到（`cmcc_sign.js` / `cmcc_sign.plugin`）
+
+原版是 Quantumult X 脚本（[ZenmoFeiShi/Qx 的 `cmcc_sign.js` v1.0.1](https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/cmcc_sign.js)），这里转成 Loon 版：`$prefs` → `$persistentStore`、`$task.fetch` → `$httpClient`（`cmccFetch` 包装，统一成 `statusCode/headers/body`）、`$notify` → `$notification.post`；`[rewrite_local]` 6 条拆成 `http-request` / `http-response`，`[task_local]` 换成 `cron`。加密部分（AES-128-CBC、MD5、Base64）是脚本自实现的，不依赖 WebCrypto，两边行为一致。
+
+这是全部脚本里链路最长的一个：小程序侧的活动会话 + App 侧的加密自动登录，两条线都能自助续期，CK 失效基本不用手动管。
+
+| 功能 | 状态 | 说明 |
+|---|---|---|
+| 抓活动 CK | ✅ 支持 | `qwhdhub/api/mark/*` 请求头取 `QWHD_SESSION_TOKEN`；`qwhdmark/*` 响应 `Set-Cookie` 兜底 |
+| 抓 App 会话 | ✅ 支持 | `qwhdsso/appTokenLogin` 请求体取 `JSESSIONID token`、`jwtToken`、`provinceCode`、`userCheckId` 等基座参数 |
+| 抓自动登录模板 | ✅ 支持 | `biz-orange/LN/*autoLogin` 请求体 AES 解密后存 `tpl` + `xk`，同时记下 UA 与手机号 |
+| 每日自动签到 | ✅ 支持 | 每天 8:05 查 `markstatus` → 未签则 `domark` → 复查确认 |
+| CK 失效自动刷新 | ✅ 支持 | 401/403 时按 `jwt` → `appToken` → 重新铸造模板 的顺序重建会话，成功后重放原请求 |
+| 自动领奖 | ✅ 支持 | 扫 `taskAwardChance` 逐个调 `mark31/taskAward/{id}`，回报奖品名 |
+| 风控静默 | ✅ 支持 | `214100`/`213245`/`420000` 静默 2 小时、`214103` 静默 24 小时、`233031` 静默 10 分钟，期间不重试 |
+| 防重复通知 | ✅ 支持 | CK 通知 120 秒冷却，避免抓包时刷屏 |
+| 加密 | ✅ 自实现 | `CM_AES` + `cmMd5` + `cmB64`，请求体/响应体加解密全在脚本内完成 |
+
+### 安装
+
+1. Loon → 配置 → 插件 → 添加 `https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/cmcc_sign.plugin`
+2. 开启 MITM 并装好证书（`wx.10086.cn`、`client.app.coc.10086.cn`）
+3. **冷启动中国移动 App** → 我的 → 签到有礼，进签到页停两秒。这一步会抓到活动 CK 和 App 登录模板，后者是自动续期的关键
+4. 收到「CK 已获取」或「自动登录模板已保存，可自动刷新 CK」通知即完成
+5. 之后每天 8:05 自动签到；也可以在插件页手动运行「中国移动签到」立刻跑一次
+
+### 日志长这样
+
+```
+[中国移动签到] 现有 CK 失效，刷新 CK 后重试
+[中国移动签到] 活动 CK 已刷新
+[中国移动签到] 签到成功（累计 12 天），获得：100MB流量 | 领奖：5元话费
+```
+
+通知：
+
+```
+138****8000 · 签到成功（累计 12 天），获得：100MB流量
+领奖：5元话费
+```
+
+### 持久化键
+
+单键 `cmcc_sign_qx_v1`，主要字段：
+
+| 字段 | 内容 |
+|---|---|
+| `h5Cookie` / `h5Token` / `referer` | 小程序活动会话与来源页 |
+| `appToken` | App 侧 `JSESSIONID` 会话 |
+| `jwt` | `appTokenLogin` 返回的 JWT |
+| `tpl` / `xk` / `tplUrl` / `tplUa` | 自动登录模板（AES 解密后的明文与密钥） |
+| `base` | `provinceCode` / `cityCode` / `userCheckId` / `carrierOperator` / `appVersionCode` |
+| `activityId` / `channelId` | 从 URL 自动学习到的活动参数 |
+| `blockedUntil` / `blockedCode` | 风控静默截止时间与触发码 |
+
+### 排障要点
+
+- **提示「尚未获取 CK」**：MITM 没生效，或没进签到页。确认证书已信任，冷启动 App 后进「我的 → 签到有礼」。
+- **一直提示「CK 已失效，请重新获取」**：说明 `tpl`（自动登录模板）没抓到。只抓小程序侧会话的话，过期就必须重进页面；走过一次 App `autoLogin` 才能自助续期。
+- **自动登录报 `214100` / `214103`**：触发了登录风控，脚本会写入 `blockedUntil` 自动静默，等窗口过了再跑，别连续重试。
+- **签到成功但积分/累计天数没变**：`markstatus` 返回的 `accumulateTimes` 是累计签到天数，不是积分，属正常。
+- **领奖失败**：`taskAward` 里的奖品可能有有效期或已领过，通知里会带接口原始 `msg`。
+- **响应体是乱码**：说明 `autoLogin` 的响应没解密成功，检查 `Content-Type` 和 MITM 是否真的解开了 HTTPS；这条接口只走 App，小程序侧看不到。
+- **cron 超时**：脚本内单请求 25 秒超时，领奖之间还有 1.2 秒间隔，插件里已给 `timeout=300`，别调小。
+
 ## 免责声明
 
 本仓库中涉及任何解锁和解密分析的脚本仅用于资源共享和学习研究，不能保证其合法性、准确性、完整性和有效性，请根据情况自行判断。

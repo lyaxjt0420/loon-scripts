@@ -8,13 +8,13 @@ Loon用的脚本合集：签到刷量 + 抓 Cookie。仓库扁平结构，一个
 
 ## 美的服务签到（`midea.js` / `midea.plugin`）
 
-原版是 Quantumult X 脚本（[ZenmoFeiShi/Qx](https://github.com/ZenmoFeiShi/Qx) 的 `midea.js`），这里转成 Loon 版：`$prefs` → `$persistentStore`、`$task.fetch` → `$httpClient`（Promise 包装）、`$notify` → `$notification.post`；`[rewrite_local]` 拆成 `[Script] http-response / http-request`，`[task_local]` 换成 `[Script] cron`（QX 的 `require-devices` Loon 不支持，已去掉）。业务逻辑与原脚本完全一致。
+原版是 Quantumult X 脚本（[ZenmoFeiShi/Qx](https://github.com/ZenmoFeiShi/Qx) 的 `midea.js`），这里转成 Loon 版：`$prefs` → `$persistentStore`、`$task.fetch` → `$httpClient`（Promise 包装）、`$notify` → `$notification.post`；`[rewrite_local]` 拆成 `[Script] http-response / http-request`，`[task_local]` 换成 `[Script] cron`（QX 的 `require-devices` Loon 不支持，已去掉）。业务逻辑与原脚本一致，并已同步上游 `2026-12-22` 的修订（`signStatus` 严格判 `3`、奖励文案拼积分）。
 
 | 功能 | 状态 | 说明 |
 |---|---|---|
 | 自动抓 CK | ✅ 支持 | 微信打开「美的服务」小程序登录即从 `getLoginInfo.do` 响应取 `ucAccessToken`（连同 `uid`/`sukey`/`refreshToken`）；任意 `mcsp*.midea.com/api/` 请求头里的 `ucAccessToken`/`userKey` 也会兜底捕获 |
 | 每日自动签到 | ✅ 支持 | 每天 9:10 查状态 → 未签则签到 → 复查，通知给出奖励、连续天数、当前积分、已签天数 |
-| 已签到识别 | ✅ 支持 | `signStatus` 非 0 即视为已签（实测为 `3`），只提示不重复请求签到接口 |
+| 已签到识别 | ✅ 支持 | `signStatus === "3"` 判已签（与最新上游一致），直接提示不重复请求签到接口；若今日状态为其它值而签到接口回 `tips` 含「已签到/请勿重复」，也按已签处理，不误报失败 |
 | CK 过期自动刷新 | ✅ 支持 | `40302`/`401` 或「登录过期/失效」判失效，先调 `refreshUcToken.do` 续期并重试，失败才提示重新登录 |
 | 日志 | ✅ 分级 | `▶` 步骤 / `✓` 成功 / `!` 警告 / `✗` 错误 / `🔔` 通知 / `━━━` 收尾；带接口耗时与总耗时，CK 脱敏，成功时不再打印整段响应 body |
 
@@ -32,7 +32,7 @@ Loon用的脚本合集：签到刷量 + 抓 Cookie。仓库扁平结构，一个
 [美的服务签到] CK：abcd…zzzz（64 位）｜有效期：2026-12-21 13:36:40｜上次更新：2026-12-20 13:36:40｜上次结果：signed
 [美的服务签到] ▶ 步骤 1/2 拉取签到状态（initData）…
 [美的服务签到]   ✓ HTTP 200｜code=000000｜81ms
-[美的服务签到] ▶ 签到状态：code=000000(操作成功)｜isLoad=true｜今日=未签到（signStatus=0）｜积分=178｜已签=7 天｜今日奖励=2积分
+[美的服务签到] ▶ 签到状态：code=000000(操作成功)｜isLoad=true｜今日=未签到（signStatus=0）｜积分=178｜已签=7 天｜今日奖励=2积分｜活动数=1
 [美的服务签到] ▶ 步骤 2/2 发起签到请求（sign）…
 [美的服务签到]   ✓ HTTP 200｜code=000000｜60ms
 [美的服务签到]   ✓ 签到成功｜奖励=2积分｜连续=8 天

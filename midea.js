@@ -2,7 +2,7 @@
 /*
 @Name：美的服务签到（自动获取与刷新 CK）
 @Author：TG@ZenMoFiShi
-@Version：1.0.2 (Loon 版 · 完善日志)
+@Version：1.0.2 (Loon 版 · 已同步上游 2026-12-22 修订)
 @Note：由 Quantumult X 版转换（原版：https://github.com/ZenmoFeiShi/Qx/blob/main/midea.js）
        原版 rewrite_local → Loon [Script]；task_local → Loon cron；require-devices 已去除
        1.0.2：日志分级（步骤/成功/警告/错误）、耗时统计、CK 脱敏、状态值语义化，成功时不再打印整段 body
@@ -371,7 +371,7 @@ function mdParseInit(json) {
     return {
         hasData: arr.length > 0,
         isLoad: item.isLoad !== false && arr.length > 0,
-        signed: status !== "0",
+        signed: status === "3",
         status: status,
         total: total,
         days: days,
@@ -567,6 +567,15 @@ async function mdTask() {
     const sd = signRes.json.data && typeof signRes.json.data === "object" ? signRes.json.data : {};
     if (sd.result !== true) {
         const tip = String(sd.tips || mdMsg(signRes.json) || "").trim();
+        if (/已签|重复|已经签到|already/i.test(tip)) {
+            mdOK("服务端判定已签到：" + tip);
+            mdNotify("今日已签到", mdSummary(before) || "明日可继续签到");
+            st.lastRunDate = day;
+            st.lastResult = "signed";
+            mdSave(st);
+            mdBanner("结束：今日已签到（耗时 " + mdElapsed(t0) + "）");
+            return;
+        }
         mdWarn("服务端未返回成功：result=" + String(sd.result) + "｜tips=" + (tip || "无"));
         mdNotify("今日未签到成功", tip ? "服务器返回：" + tip : "服务器未返回成功，请稍后再试");
         st.lastRunDate = day;
@@ -577,7 +586,12 @@ async function mdTask() {
     }
 
     const reward = sd.dailyRewardInfo && typeof sd.dailyRewardInfo === "object" ? sd.dailyRewardInfo : {};
-    const rewardName = String(reward.name || reward.prizeName || (reward.points ? reward.points + "积分" : "")).trim();
+    const rewardTitle = String(reward.name || reward.prizeName || "").trim();
+    const rewardPoints = reward.points !== undefined && reward.points !== null ? String(reward.points).trim() : "";
+    let rewardName = rewardTitle;
+    if (rewardPoints && rewardName.indexOf(rewardPoints) < 0) {
+        rewardName = rewardName ? rewardName + "（+" + rewardPoints + "积分）" : "+" + rewardPoints + "积分";
+    }
     mdOK("签到成功｜奖励=" + (rewardName || "未返回") + "｜连续=" + (sd.consecutiveDays === undefined || sd.consecutiveDays === null ? "-" : sd.consecutiveDays + " 天"));
 
     /* ---- 复查 ---- */

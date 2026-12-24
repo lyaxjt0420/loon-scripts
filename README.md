@@ -581,6 +581,68 @@ CK 失效时：
 
 ---
 
+## 特来电签到与 CK 刷新（`teld.js` / `teld.plugin`）
+
+原版是 Quantumult X 脚本（[ZenmoFeiShi/Qx](https://github.com/ZenmoFeiShi/Qx) 的 `teld.js` v1.0.0），这里转成 Loon 版：`$prefs` → `$persistentStore`、`$notify` → `$notification.post`、`$task.fetch` → `$httpClient.post`（Promise 包装，保留上游「失败一次后 1.2 秒重试」）；`[rewrite_local]` 拆成 `[Script] http-request`，`[task_local]` 换成 `[Script] cron`。业务逻辑与加解密（AES-CBC / RSA-PKCS1 / SHA-256 全是脚本内纯 JS 实现，不依赖 CryptoJS）与上游一致。
+
+| 功能 | 状态 | 说明 |
+|---|---|---|
+| 自动抓 CK | ✅ 支持 | 从 `sgi.teld.cn` / `sgi.teld.cc` 的 `/api/invoke` 请求 Cookie 里取 `telda`/`teldb`/`teldc`/`teldz`，连同城市码 `cityCode` 一起存；`telda` 只有有效期更长才覆盖，避免旧令牌把新令牌顶掉 |
+| 每日自动签到 | ✅ 支持 | 先查 `ProSrv-GetCheckInStatus`，按当日 `CheckInCalendar` 判断是否已签，已签则只推进度不重复请求 |
+| 令牌到期自动刷新 | ✅ 支持 | 剩余 < 60 秒时用 `teldb` 刷 `UserAPI-WEBUI-SRefreshToken`，`sgi.teld.cc` 失败自动切 `sgi.teld.cn`，刷完立即回写存储 |
+| 未选奖品提示 | ✅ 支持 | 接口返回 `12904` 或没有进行中的挑战时，列 6 个可选奖品并提示先去小程序选一个开始打卡 |
+| 接口鉴权失败重试 | ✅ 支持 | 命中 `BIZ-User-0043`/`TTP-SG-2003`/token 类错误时强制刷新令牌后重取一次，仍失败才报错 |
+| 日志 | ✅ 分级 | `════════` 标题 / `── 1/4 2/4 3/4 4/4 ──` 分段 / `▶ ✓ ! ✗` 状态 / 每个接口带 `state` 与耗时 / `🔔` 推送回显 |
+| 出口策略 | ⚠️ 平台差异 | QX 的 `policy` 在 Loon 无效，一律走默认路由 |
+
+### 安装
+
+1. Loon → 配置 → 插件 → 添加 `https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/teld.plugin`
+2. 开启 MITM 并装好证书，`hostname` 已给 `sgi.teld.cn, sgi.teld.cc`
+3. 打开特来电小程序，先进「我的 → 签到」**选一个奖品并点开始打卡**，再进签到页停留几秒，收到「CK 获取成功」通知即完成
+4. 之后每天 08:25 自动签这一个奖品；也能在插件页手动运行
+
+> 签到只签「已在小程序开始打卡」的奖品：没有进行中的挑战时脚本只做提示，不会替你乱选。
+
+### 日志长这样
+
+```
+[特来电] ════════ 特来电 签到与 CK 刷新 v1.0.0 ════════
+[特来电] ▶ 触发：定时任务（CRON）｜2026-12-24 08:25:01
+[特来电] ── 1/4 检查登录凭证 ──
+[特来电]   ✓ 已读取本地凭证（抓取于 2026-12-23 21:40:12（UTC+8））
+[特来电]   clientId：wx8d32…965d
+[特来电]   城市码：029
+[特来电]   ✓ 令牌有效，剩余约 47 分钟（2026-12-24 09:12:33（UTC+8））
+[特来电] ── 2/4 查询签到状态 ──
+[特来电]   ✓ ProSrv-GetCheckInStatus → state=1｜121ms
+[特来电]   当前奖品：7天领5元
+[特来电]   进度：连续签到 3 天 / 目标 7 天
+[特来电] ── 3/4 执行签到 ──
+[特来电]   ✓ ProSrv-CompleteCheckInTask → state=1｜130ms
+[特来电]   ✓ 签到成功：连续签到 4 天 · 累计 4 天｜奖品：7天领5元
+[特来电] ── 4/4 推送 ──
+[特来电] 🔔 「签到成功」：连续签到 4 天 · 累计 4 天 / 奖品：7天领5元
+[特来电] ════════ 完成｜总耗时 620ms ════════
+```
+
+### 持久化键
+
+| 键 | 内容 |
+|---|---|
+| `teld_loon_auth_v1` | `{telda, teldaExp, teldb, teldbExp, teldc, teldz, cityCode, capturedAt, ckNotified, chosenId, chosenName, chosenDays}`；与 QX 版的 `teld_qx_auth_v1` 分开存，互不覆盖 |
+
+### 排障要点
+
+- **日志「请求里没有 Cookie」**：MITM 没生效或没进过签到页。确认 MITM 含 `sgi.teld.cn`、`sgi.teld.cc`，且 `requires-body=true` 没被改回 false。
+- **日志「城市码：未记录」**：抓包时请求体里没带 `CityCode`，不影响签到（活动列表接口依赖它，建议重新进一次签到页）。
+- **提示「请先在小程序选择打卡奖品」**：没选奖品或挑战已结束，去「我的 → 签到」重新选一个并开始打卡。
+- **提示「CK 已失效」**：刷新票也过期了，重新进签到页抓一次即可。
+- **报「当前运行环境不支持 BigInt」**：Loon 的 JS 引擎太老（需 iOS 14+），升级系统或 Loon 版本。
+- **`console.log` 多参会丢内容**：Loon 只输出第一个参数，自己改脚本时务必单参拼接。
+
+---
+
 ## 免责声明
 
 本仓库中涉及任何解锁和解密分析的脚本仅用于资源共享和学习研究，不能保证其合法性、准确性、完整性和有效性，请根据情况自行判断。

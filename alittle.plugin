@@ -1,0 +1,36 @@
+#!name = 一点点奶茶签到
+#!desc = 自动抓登录态 + 每日签到 / 连签奖励核对 / 补签 / 资料100积分 / 订阅50积分 / 分享积分，参数可在插件界面改
+#!author = TG@ZenMoFiShi（原作 QX） | 转换适配：lyaxjt0420
+#!homepage = https://github.com/lyaxjt0420/loon-scripts
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-25
+#!tag = 签到,一点点,奶茶
+#!type = normal
+
+[Argument]
+
+autoResign = switch,true,type=boolean,tag=自动补签,desc=只消耗本周已有的补签次数，不会下单也不消耗积分
+
+autoProfile = switch,true,type=boolean,tag=资料100积分,desc=资料未完善时按下面填的昵称/生日自动提交
+
+shareTask = switch,true,type=boolean,tag=分享积分任务,desc=每周最多拿到「分享周上限」那么多积分
+
+shareCap = input,"100",type=number,tag=分享周上限,desc=本周分享积分累加上限，默认 100
+
+birthday = input,"2000-01-01",type=string,tag=生日,desc=资料任务用，格式 2000-01-01
+
+nickName = input,"",type=string,tag=昵称,desc=留空则用账号已有昵称，都没有就随机
+
+cronExpr = input,"38 8 * * *",type=string,tag=签到时间,desc=5 段 cron：分 时 日 月 周（默认每天 8:38）
+
+enabled = switch,true,type=boolean,tag=启用
+
+[Script]
+
+http-request ^https:\/\/crmapi\.alittle-group\.cn\/ script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/alittle.js, requires-body=true, tag=一点点抓CK, timeout=20
+cron ${cronExpr} then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/alittle.js", {${autoResign}, ${autoProfile}, ${shareTask}, ${shareCap}, ${birthday}, ${nickName}}) with enable=${enabled}, timeout=180, tag="一点点奶茶签到"
+
+[Mitm]
+
+hostname = %APPEND% crmapi.alittle-group.cn

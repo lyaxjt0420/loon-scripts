@@ -1,0 +1,19 @@
+#!name = 茉莉奶白签到
+#!desc = 自动抓登录态 + 每日 08:25 / 12:25 / 20:25 自动签到，天数阶梯奖励自动核对，活动 ID 按月自动获取
+#!author = TG@ZenMoFiShi（原作 QX） | 转换适配：lyaxjt0420
+#!homepage = https://github.com/lyaxjt0420/loon-scripts
+#!system = iOS,iPadOS
+#!loon_version = 3.5.3(1014)
+#!date = 2026-12-25
+#!tag = 签到,茉莉奶白,奶茶
+#!type = normal
+
+[Script]
+
+http-response ^https?:\/\/webapi\.qmai\.cn\/web\/account-center\/oauth\/(?:mini-app-login|bind-mobile) script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/mlnb.js, requires-body=true, tag=茉莉奶白抓登录态, timeout=20
+http-request ^https?:\/\/webapi\.qmai\.cn\/web\/.* script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/mlnb.js, requires-body=true, tag=茉莉奶白抓CK, timeout=20
+cron "25 8,12,20 * * *" script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/mlnb.js, tag=茉莉奶白签到, timeout=120, enabled=true
+
+[Mitm]
+
+hostname = %APPEND% webapi.qmai.cn

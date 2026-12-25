@@ -643,6 +643,148 @@ CK 失效时：
 
 ---
 
+## 茉莉奶白签到（`mlnb.js` / `mlnb.plugin`）
+
+原版是 Quantumult X 脚本（[ZenmoFeiShi/Qx](https://github.com/ZenmoFeiShi/Qx) 的 `mlnb.js` v1.0.0），Loon 版把 `script-response-body` / `script-request-header` 拆成 `[Script] http-response` / `http-request`，`[task_local]` 换成 cron，`$prefs` → `$persistentStore`、`$notify` → `$notification.post`、`$task.fetch` → `$httpClient.get/post`（保留上游「失败一次后 1.2 秒重试」）。业务逻辑（活动 ID 自动获取、连签阶梯奖励核对、CK 自动刷新）与上游一致。
+
+| 功能 | 状态 | 说明 |
+|---|---|---|
+| 自动抓登录态 | ✅ 双路 | 登录接口 `oauth/mini-app-login`、`bind-mobile` 走 `http-response` 回捞 `data.token`；普通接口走 `http-request` 抓 `Qm-User-Token`，并用 body 里的 appid / store-id 判断是不是茉莉奶白的请求 |
+| 每日自动签到 | ✅ 支持 | 每天 8:25 / 12:25 / 20:25 三次，先查 `userSignStatistics`，`signStatus=1` 时跳过签到请求只推进度 |
+| 活动 ID 自动获取 | ✅ 支持 | 从 `design/config-profile` 的页面配置里挖 `checkin/index?activityId=…`，按月自动换，挖不到就沿用上次或默认值 |
+| 阶梯奖励核对 | ✅ 支持 | 比对签到前后 `rewardList` / `nextRewardList`，通知里给「已领 N/M 档（哪几档）」+「下一档 X 天档 什么奖（还差 Y 天）」 |
+| 今日实发核对 | ✅ 支持 | 签到后再查 `userReward`，按日期过滤出今天真正到账的奖励名，和签到接口返回的 `rewardDetailList` 交叉印证 |
+| CK 失效提醒 | ✅ 每日一次 | `9001`/`100005`/`401`/`100104` 或「登录超时」类文案命中时提示重新进小程序，同一天只提醒一次 |
+| 积分播报 | ✅ 支持 | 结尾附 `getCrmAvailablePoints` 的 CRM 可用积分 |
+| 日志 | ✅ 分级 | `════════` 标题 / `── 1/4 2/4 3/4 4/4 ──` 分段 / 每个接口打 `✓ method → code=0｜耗时` / `🔔` 推送回显 |
+
+### 安装
+
+1. Loon → 配置 → 插件 → 添加 `https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/mlnb.plugin`
+2. 开启 MITM（`hostname` 已给 `webapi.qmai.cn`），两条 Script 都是 `requires-body=true`，别改回 false（要读 body 里的 appid）
+3. 打开茉莉奶白小程序进任意页面，收到「CK 已自动获取」即完成；之后每天三个时间点自动签到
+
+### 日志长这样
+
+```
+[茉莉奶白] ════════ 茉莉奶白 签到 v1.0.0 ════════
+[茉莉奶白] ▶ 触发：定时任务（CRON）｜2026-12-25 08:25:01
+[茉莉奶白] ── 1/4 检查登录态 ──
+[茉莉奶白]   ✓ 已读取本地 token（长度 64，抓取于 12-24 21:03）
+[茉莉奶白]   账号：138****1111
+[茉莉奶白] ── 2/4 刷新活动配置 ──
+[茉莉奶白]   ✓ POST /account-center/design/config-profile → code=0｜221ms
+[茉莉奶白]   活动 ID：1256313914410254999（页面配置）
+[茉莉奶白] ── 3/4 查询与签到 ──
+[茉莉奶白]   ✓ POST /cmk-center/sign/userSignStatistics → code=0｜180ms
+[茉莉奶白]   签到状态：今日未签到（累计 3 天）
+[茉莉奶白]   ✓ POST /cmk-center/sign/takePartInSign → code=0｜190ms
+[茉莉奶白]   ✓ 签到请求成功
+[茉莉奶白] ── 4/4 奖励核对与推送 ──
+[茉莉奶白]   ✓ POST /cmk-center/sign/userReward → code=0｜120ms
+[茉莉奶白]   ✓ GET /cmk-center/common/getCrmAvailablePoints?appid=… → code=0｜90ms
+[茉莉奶白] 🔔 「签到成功 · 累计 4 天」：账号：138****1111 / 签到结果：签到成功 / 本次获得：奶茶券 / 天数奖励：已领 1/3 档 / 下一档奖励：7天档 5元券（还差 3 天） / 当前积分 128.5 · CK 状态正常
+[茉莉奶白] ════════ 完成｜总耗时 1.2s ════════
+```
+
+### 持久化键
+
+| 键 | 内容 |
+|---|---|
+| `mlnb_loon_state_v1` | `{token, storeId, activityId, mobile, capturedAt, lastCaptureNotifyAt, lastAuthNotifyDate}`；与 QX 版 `mlnb_qx_state_v1` 隔离 |
+
+### 排障要点
+
+- **日志「本地没有 token」**：还没抓到过登录态，打开小程序进任意页面一次。
+- **日志「CK 仍失效（今日已提醒）」**：今天已经提醒过，明天首次运行会再提醒；重新进小程序即可恢复。
+- **活动 ID 显示「默认值」**：页面配置里没挖到 `checkin` 链接，脚本会用内置默认 ID，通常不影响签到。
+- **`state=12904`**：表示当前没有可参与的签到活动（活动未开始或已结束）。
+
+---
+
+## 一点点奶茶签到（`alittle.js` / `alittle.plugin`）
+
+原版是 Quantumult X 脚本（[ZenmoFeiShi/Qx](https://github.com/ZenmoFeiShi/Qx) 的 `alittle_sign.js` v1.0.0），Loon 版把 `script-request-header` 换成 `[Script] http-request`、`[task_local]` 换成 cron，平台 API 换成 Loon 版；接口全是 `GET + MD5 签名`，走 `$httpClient.get`。上游的 `$argument` 开关继续保留，并做成插件参数（同时兼容新式 Object `${参数}` 与旧式 `argument="a=b&c=d"`）。
+
+| 功能 | 状态 | 说明 |
+|---|---|---|
+| 自动抓 CK | ✅ 支持 | 从 `crmapi.alittle-group.cn` 请求的 URL / body 里取 `token`、`openid`、`unionid`，连同 UA/Referer 一起存 |
+| CK 自动刷新 | ✅ 支持 | 用 `openid + unionid` 调 `crm.member.wechat.user.login` 换新 token；接口报 `10004 无效的token` 时自动刷新重试一次 |
+| 每日签到 | ✅ 支持 | 查 `crm.activity.sign.in.config` → 判断今日 `is_sgin` → `crm.activity.sign.in.sign`，按返回 `type` 区分「普通签到 / 连签3天 / 连签7天 / 连签10天券 / 整月满签」 |
+| 连签奖励核对 | ✅ 支持 | 签到前后比对 `task.sign_3/7/10/month`，告诉你是「随签到新发放」还是「已达成 N/4 档」 |
+| 自动补签 | ✅ 开关控制 | 只消耗 `week_count` 本周已有的补签次数，逐日 `700ms` 间隔补，补完复签状态；**不会下单、不消耗积分兑换任何东西** |
+| 资料 100 积分 | ✅ 开关控制 | 未完善时按参数里的昵称/生日提交 `crm.member.perfect`，用积分差值 + `is_bonus` 双条件确认是否真发了 100 分 |
+| 订阅 50 积分 | ✅ 支持 | `msg.check50` 判断 `is_sign=2` 时领 `msg.get50`，已领过只播报 |
+| 分享积分 | ✅ 开关 + 周上限 | `share.integral` 循环（每次间隔 700ms、用积分余额变化确认到账），按周累计封顶 `shareCap`（默认 100），命中「上限/最多/已达」即停并记住本周已满 |
+| 日志 | ✅ 分级 | `── 1/5 … 5/5 ──` 五段，每个接口打 `✓ method → errCode=10000｜耗时`，汇总段逐条编号列出结论 |
+
+### 参数（插件界面可改）
+
+| 参数 | 默认 | 说明 |
+|---|---|---|
+| 自动补签 `autoResign` | 开 | 只用本周赠送的补签次数 |
+| 资料100积分 `autoProfile` | 开 | 资料未完善时自动提交 |
+| 分享积分 `shareTask` | 开 | 关闭则完全不碰分享接口 |
+| 分享周上限 `shareCap` | 100 | 每周分享累加上限 |
+| 生日 `birthday` | 2000-01-01 | 资料任务用 |
+| 昵称 `nickName` | 空 | 留空用账号已有昵称，都没有就随机 |
+| 签到时间 `cronExpr` | `38 8 * * *` | 5 段 cron |
+| 启用 `enabled` | 开 | 临时停用 |
+
+### 安装
+
+1. Loon → 配置 → 插件 → 添加 `https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/alittle.plugin`
+2. 开启 MITM（`hostname` 已给 `crmapi.alittle-group.cn`），`http-request` 那条 `requires-body=true` 别关
+3. 打开「1点点 alittleTea+」小程序进「我的」页，收到「CK 已获取」即完成
+
+> 插件用的是 Loon 新版参数语法（`[Argument]` + `${参数}`），需 **Loon ≥ 3.5.1(983)**；老版本可用 `argument="autoResign=true&shareCap=100"` 旧写法，脚本两种都兼容。
+
+### 日志长这样
+
+```
+[一点点奶茶签到] ════════ 一点点奶茶签到 v1.0.0 ════════
+[一点点奶茶签到] ▶ 触发：定时任务（CRON）｜2026-12-25 08:38:00
+[一点点奶茶签到] ── 1/5 检查登录态 ──
+[一点点奶茶签到]   开关：签到=开｜补签=开｜资料=开｜分享=开
+[一点点奶茶签到]   ✓ crm.member.wechat.user.login → errCode=10000｜120ms
+[一点点奶茶签到]   ✓ token 已用 openid+unionid 刷新（长度 32）
+[一点点奶茶签到] ── 2/5 校验会员与签到状态 ──
+[一点点奶茶签到]   ✓ crm.member.detail → errCode=10000｜140ms
+[一点点奶茶签到]   ✓ 账号校验通过：138****1111｜当前积分 100｜连续 2 天
+[一点点奶茶签到] ── 3/5 签到与补签 ──
+[一点点奶茶签到]   ✓ crm.activity.sign.in.sign → errCode=10000｜130ms
+[一点点奶茶签到] ── 4/5 资料 / 订阅 / 分享任务 ──
+[一点点奶茶签到]   ✓ crm.member.perfect → errCode=10000｜110ms
+[一点点奶茶签到] ── 5/5 汇总与推送 ──
+[一点点奶茶签到]   1：签到：签到成功 +5积分
+[一点点奶茶签到]   2：补签：成功补 1 天；本周剩 1 次
+[一点点奶茶签到]   3：连签奖励：已达成 0/4 档（当前连签 2 天）
+[一点点奶茶签到]   4：资料100积分：已自动完善资料并领取 +100积分
+[一点点奶茶签到]   5：订阅保持奖励：50积分已领取
+[一点点奶茶签到]   6：分享积分：完成 2 次，+20积分（本周 100 积分上限已达）
+[一点点奶茶签到]   7：积分变动：+130（当前积分 230）
+[一点点奶茶签到] 🔔 「138****1111」：签到成功 +5积分
+[一点点奶茶签到] ════════ 完成｜总耗时 5.5s ════════
+```
+
+### 持久化键
+
+| 键 | 内容 |
+|---|---|
+| `alittle_loon_auth_v1` | `{token, openid, unionid, memberId, mobile, isMember, ua, referer, updatedAt}` |
+| `alittle_loon_state_v1` | `{lastCapNotify, shareWeek: {key, earned, capped}, lastRun, lastLines}`，分享积分按周（ISO 周号）累计 |
+
+### 排障要点
+
+- **日志「本地没有 token / openid / unionid」**：没抓到过登录态，打开小程序进「我的」页一次。
+- **「登录态校验失败」**：token 与 openid/unionid 不匹配或都过期，重新进小程序抓一次。
+- **「非正式会员」**：账号还没入会，先在小程序完成入会再加入签到。
+- **签到显示「失败（无效的token）」**：脚本已自动刷新重试一次，仍失败就是刷新票过期，重新进小程序。
+- **分享积分只涨了一点点**：周上限（默认 100）已到，状态里记了本周已满，下周一自动重置。
+- **`console.log` 多参会丢内容**：Loon 只输出第一个参数，自己改脚本时务必单参拼接。
+
+---
+
 ## 免责声明
 
 本仓库中涉及任何解锁和解密分析的脚本仅用于资源共享和学习研究，不能保证其合法性、准确性、完整性和有效性，请根据情况自行判断。

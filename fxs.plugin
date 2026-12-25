@@ -1,0 +1,40 @@
+#!name = 粉象生活每日任务
+#!desc = 自动抓登录态 + 象币签到 / 象币任务（看视频、等待类、事件类）+ 天天乐签到 / 奖码任务 / 领奖，可选自动提现；签名服务地址与 Key 可在插件界面改
+#!author = Doraemon-6（原作青龙 Python） | 转换适配：lyaxjt0420
+#!homepage = https://github.com/lyaxjt0420/loon-scripts
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-26
+#!tag = 签到,粉象生活,象币,天天乐
+#!type = normal
+
+[Argument]
+
+config = input,"",type=string,tag=账号(可选，先用抓包),desc=留空则用本地抓包。格式 FXS_TOKEN=xx&FXS_H5_TOKEN=xx&FXS_UID=xx&FXS_DID=njia…，多个账号用 @ 分隔
+
+signApiBase = input,"https://api.tfapi.cn",type=string,tag=签名服务地址,desc=原生/H5 接口都要先拿 sign；上游这个服务冷启动常回 503，脚本会自动重试，也可以换成你自己的签名服务
+
+signApiKey = input,"",type=string,tag=签名服务Key,desc=签名服务需要 Bearer 鉴权时填，不需要就留空
+
+coinTasks = switch,true,type=boolean,tag=象币任务,desc=含看视频、等待类(最多等 120 秒)、事件上报类任务
+
+watchVideo = switch,true,type=boolean,tag=看视频任务,desc=每次 +20 象币，按服务端剩余次数循环上报
+
+watchVideoMax = input,"10",type=number,tag=看视频次数上限,desc=最多循环几次（1-10，上游建议不大于 10）
+
+lotteryTasks = switch,true,type=boolean,tag=天天乐奖码任务,desc=只做能自动完成的奖码任务，要手点的会跳过
+
+withdraw = switch,false,type=boolean,tag=自动提现,desc=默认关；打开后会按服务端可提金额真实提交提现（12 推广佣金 / 5 活动奖励）
+
+cronExpr = input,"5 8 * * *",type=string,tag=运行时间,desc=5 段 cron：分 时 日 月 周（默认每天 8:05）
+
+enabled = switch,true,type=boolean,tag=启用
+
+[Script]
+
+http-request ^https:\/\/api\.fenxianglife\.com\/ script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/fxs.js, requires-body=false, tag=粉象抓CK, timeout=20
+cron ${cronExpr} then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/fxs.js", {${config}, ${signApiBase}, ${signApiKey}, ${coinTasks}, ${watchVideo}, ${watchVideoMax}, ${lotteryTasks}, ${withdraw}}) with enable=${enabled}, timeout=300, tag="粉象生活每日任务"
+
+[Mitm]
+
+hostname = %APPEND% api.fenxianglife.com, fenxiang-lottery-api.fenxianglife.com, m.fenxianglife.com

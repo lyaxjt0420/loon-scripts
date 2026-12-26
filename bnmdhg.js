@@ -2,22 +2,8 @@
  * 巴奴毛肚火锅 · 自然农场（每日照料 / 能量）—— Loon
  * 逆向依据：94_1797417727606.har（farm.binguo.me / bn-farm.binguo.me）
  *          95_/96_ HAR 中的 bps.banu.cn 
- * 适配：lyaxjt0420  2026-11-5
- *
- * 接口要点：
- *   POST /api/farm/user/login        body=明文JSON{member_id,unionid,pid,source}
- *                                    → data.token(64位hex) + data.oid(农场订单ID) + data.uid
- *   GET  /api/farm/order/status?id=<oid>   ← 必须带 id，缺了会报 "id" 是必需的
- *   POST /api/farm/order/daily       body={id:<oid>,type:1,act:1~4}  每 act 冷却 3 小时
- *   鉴权：请求头 authorization: <token>
+ * 适配：lyaxjt0420  
 
- * Loon 填写（脚本类型：请求）：
- *   条件：URL 正则匹配 ~=  ^https:\/\/bps\.banu\.cn\/api\/event
- *   Flag i 勾选 / 需要 Body 开 / 二进制 Body 关 / 超时 20
- *   标签：巴奴毛豆火锅抓取   脚本文件名：bnmdhg.js
- *   定时脚本：0 * / 3 * * *（每 3 小时，与 cold=10800 对齐；无空格）
- *             写成 0 0,3,6,9,12,15,18,21 * * * 也可以
- *             标签：巴奴农场每日照料（共用同一份脚本）
  *   MITM 主机名：bps.banu.cn, farm.binguo.me, bn-farm.binguo.me
  */
 

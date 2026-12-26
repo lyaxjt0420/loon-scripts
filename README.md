@@ -891,6 +891,30 @@ CK 失效时：
 
 ---
 
+## 图标订阅（`icons.json`）
+
+一份给本仓库脚本配图标的订阅文件，格式与社区常见的 `xxx.icons.json` 一致（`{name, description, icons:[{name,url}]}`），可在 Loon / Surge / QX 的图标库或「资源图标」处直接引用：
+
+```
+https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons.json
+```
+
+| 图标 | 对应脚本 | 图标 | 对应脚本 |
+|---|---|---|---|
+| `midea.png` | 美的服务签到 | `pdddk.png` | 拼多多百亿补贴打卡 |
+| `t3.png` | T3打车签到 | `shangou.png` | 淘宝闪购 |
+| `wetalk.png` | WeTalk 签到 | `tangdaren.png` | 汤小嘟养成记 |
+| `oil_price.png` | 今日油价 | `taojinbi.png` | 淘宝淘金币 |
+| `teld.png` | 特来电签到 | `cmcc_sign.png` | 中国移动签到 |
+| `mlnb.png` | 茉莉奶白签到 | `xxcd.png` | 星星充电 |
+| `alittle.png` | 一点点奶茶签到 | `yixingshudao.png` | 易行蜀道 |
+| `fxs.png` | 粉象生活每日任务 | `bnmdhg.png` | 巴奴毛肚火锅·自然农场 |
+| `kugou.png` | 酷狗概念版 | | |
+
+图标为**原创绘制**（512×512 PNG，统一「主题色渐变 + 白色符号」风格），不含任何官方 Logo，仅作脚本与 App 的示意对应；需要新增脚本时按同样文件名规则（`<脚本名>.png`）加图并在 `icons.json` 补一行即可。
+
+---
+
 ## 免责声明
 
 本仓库中涉及任何解锁和解密分析的脚本仅用于资源共享和学习研究，不能保证其合法性、准确性、完整性和有效性，请根据情况自行判断。

@@ -1,0 +1,74 @@
+{
+  "name": "lyaxjt0420 脚本图标",
+  "description": "给 loon-scripts 仓库里各脚本配的图标（统一风格原创绘制，按 App 主题色 + 符号示意）",
+  "icons": [
+    {
+      "name": "midea.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/midea.png"
+    },
+    {
+      "name": "t3.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/t3.png"
+    },
+    {
+      "name": "wetalk.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/wetalk.png"
+    },
+    {
+      "name": "oil_price.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/oil_price.png"
+    },
+    {
+      "name": "teld.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/teld.png"
+    },
+    {
+      "name": "mlnb.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/mlnb.png"
+    },
+    {
+      "name": "alittle.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/alittle.png"
+    },
+    {
+      "name": "fxs.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/fxs.png"
+    },
+    {
+      "name": "kugou.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/kugou.png"
+    },
+    {
+      "name": "pdddk.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/pdddk.png"
+    },
+    {
+      "name": "shangou.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/shangou.png"
+    },
+    {
+      "name": "tangdaren.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/tangdaren.png"
+    },
+    {
+      "name": "taojinbi.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/taojinbi.png"
+    },
+    {
+      "name": "cmcc_sign.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/cmcc_sign.png"
+    },
+    {
+      "name": "xxcd.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/xxcd.png"
+    },
+    {
+      "name": "yixingshudao.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/yixingshudao.png"
+    },
+    {
+      "name": "bnmdhg.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/bnmdhg.png"
+    }
+  ]
+}

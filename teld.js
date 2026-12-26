@@ -2,12 +2,6 @@
  * 特来电签到与 CK 自动刷新 · Loon 版
  * v1.0.0（转换自 TG@ZenMoFiShi 的 QX 脚本 teld.js v1.0.0）
  * ---------------------------------------------------------------
- * 适配改动：
- *   [rewrite_local] http-request  ->  [Script] http-request（抓 Cookie 存登录态）
- *   [task_local]  cron           ->  [Script] cron（每天 08:25 签到 + 到期自动刷新令牌）
- *   $prefs  -> $persistentStore        $notify -> $notification.post
- *   $task.fetch -> $httpClient.post（Promise 包装，保持原来的「失败重试一次」逻辑）
- * 业务逻辑、加解密（AES-CBC / RSA-PKCS1 / SHA-256 纯 JS 实现）与签名算法与上游一致。
  *
  * 用法：先在特来电小程序「我的 → 签到」选一个奖品并开始打卡，进一次签到页完成抓包。
  */

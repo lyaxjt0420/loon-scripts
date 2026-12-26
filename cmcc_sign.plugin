@@ -1,10 +1,8 @@
 #!name = 中国移动签到
 #!desc = 中国移动「签到有礼」自动签到 + 领奖 · 自动抓 CK，CK 失效时用 App 自动登录模板自助刷新 · 打开 App 或小程序自动抓取
-#!author = TG@ZenMoFiShi（原作） | 适配：lyaxjt0420
+#!author = TG@ZenMoFiShi（原作） | 
 #!homepage = https://github.com/lyaxjt0420/loon-scripts
 #!system = iOS,iPadOS
-#!loon_version = 3.5.3
-#!date = 2026-12-23
 #!tag = 签到
 #!type = normal
 

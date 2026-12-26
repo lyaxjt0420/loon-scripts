@@ -2,7 +2,6 @@
 ------------------------------------------
 @Author: Xhy333
 @Name: 汤小嘟养成记 · 每日互动签到（Loon）
-@Adapt: lyaxjt0420（QX → Loon）
 @Source: https://raw.githubusercontent.com/Xhy333/QuantumultX/refs/heads/main/ZDH/Tangdaren.js
 @Date: 2026.12.19
 ------------------------------------------

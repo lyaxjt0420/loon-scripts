@@ -1,10 +1,7 @@
 #!name = 粉象生活每日任务
 #!desc = 自动抓登录态 + 象币签到 / 象币任务（看视频、等待类、事件类）+ 天天乐签到 / 奖码任务 / 领奖，可选自动提现；签名服务地址与 Key 可在插件界面改
-#!author = Doraemon-6（原作青龙 Python） | 转换适配：lyaxjt0420
 #!homepage = https://github.com/lyaxjt0420/loon-scripts
 #!system = iOS,iPadOS
-#!loon_version = 3.5.1(983)
-#!date = 2026-12-26
 #!tag = 签到,粉象生活,象币,天天乐
 #!type = normal
 

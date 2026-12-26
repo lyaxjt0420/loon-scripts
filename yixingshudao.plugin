@@ -1,10 +1,5 @@
 #!name = 易行蜀道
 #!desc = 易行蜀道每日签到（积分/连续天数/余额）· 打开小程序自动抓 Authorization Token
-#!author = Doraemon-6（原作） | 适配：lyaxjt0420
-#!homepage = https://github.com/lyaxjt0420/loon-scripts
-#!system = iOS,iPadOS
-#!loon_version = 3.5.3
-#!date = 2026-12-20
 #!tag = 签到
 #!type = normal
 

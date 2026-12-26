@@ -1,12 +1,8 @@
 //2026/12/23
 /*
 @Name：WeTalk 每日签到与视频奖励 · Loon 版
-@Author：TG@ZenMoFiShi（原作 QX） | 转换适配：lyaxjt0420
-@Version：1.0.1 (Loon)
-@Desc：$prefs → $persistentStore、$task.fetch → $httpClient（Promise 包装）、$notify → $notification.post；
-       [rewrite_local] 拆成 [Script] http-request / http-response，[task_local] 换成 [Script] cron（require-devices Loon 不支持已去掉）
-       Loon 插件：https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/wetalk.plugin
-@Notes：Loon 没有 QX 的 policy 出口概念，脚本一律走默认路由；首次需打开 WeTalk「我的」页抓一次 CK
+@Author：TG@ZenMoFiShi（原作 QX） 
+
 */
 
 function wtUtf8(str) {

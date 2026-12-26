@@ -915,6 +915,22 @@ https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons.json
 
 ---
 
+## BoxJS 订阅（`lyaxjt0420.boxjs.json`）
+
+一份把仓库 17 个脚本收成一条订阅的 BoxJS 配置文件，格式与社区常见的 `xxx.boxjs.json` 一致（`{id, name, icon, author, repo, apps:[{id, name, desc, icon, repo, script, keys, settings}]}`），App 图标直接引用本仓库 `icons/` 里的图：
+
+```
+https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/lyaxjt0420.boxjs.json
+```
+
+- 每个脚本一条 app：`id` 为 `lyaxjt0420.<脚本名>`，`script` 指向对应的 `https://…/main/<脚本名>.js`
+- 带参数的脚本（`fxs`、`alittle`、`oil_price`）把 `[Argument]` 逐项翻译成 `settings`，包括 `val/type/desc`，省份与日志档位的可选项写进 `desc`
+- 纯抓包型脚本（美的、T3、WeTalk 等）只有索引与说明，没有 `settings`
+
+> 需要说明的是：这些脚本的参数**实际生效位置是 Loon 插件的 `[Argument]`**，BoxJS 里这份 `settings` 是参数速查与备份用，改这里不会改写 Loon 插件里的值。想让 BoxJS 真正生效，脚本得改成读 `$.getdata`，那是 QX/Surge 的玩法，Loon 没有这套 API。
+
+---
+
 ## 免责声明
 
 本仓库中涉及任何解锁和解密分析的脚本仅用于资源共享和学习研究，不能保证其合法性、准确性、完整性和有效性，请根据情况自行判断。

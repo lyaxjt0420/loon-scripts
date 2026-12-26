@@ -3,6 +3,10 @@
   "description": "给 loon-scripts 仓库里各脚本配的图标（统一风格原创绘制，按 App 主题色 + 符号示意）",
   "icons": [
     {
+      "name": "repo.png",
+      "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/repo.png"
+    },
+    {
       "name": "midea.png",
       "url": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/midea.png"
     },

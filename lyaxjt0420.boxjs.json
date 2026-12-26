@@ -1,0 +1,359 @@
+{
+  "id": "lyaxjt0420.loon-scripts",
+  "name": "lyaxjt0420 脚本集合",
+  "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/repo.png",
+  "author": "lyaxjt0420",
+  "repo": "https://github.com/lyaxjt0420/loon-scripts",
+  "descs": "本仓库 17 个 Loon 脚本的索引与参数速查。注意：参数的实际生效位置是 Loon 插件界面（[Argument]），这里的 settings 仅作说明与备份，改这里不会改写插件参数。",
+  "apps": [
+    {
+      "id": "lyaxjt0420.alittle",
+      "name": "一点点奶茶签到",
+      "desc": "自动抓登录态 + 每日签到 / 连签奖励核对 / 补签 / 资料100积分 / 订阅50积分 / 分享积分，参数可在插件界面改",
+      "author": "TG@ZenMoFiShi（原作 QX） | 转换适配：lyaxjt0420",
+      "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/alittle.png",
+      "repo": "https://github.com/lyaxjt0420/loon-scripts",
+      "script": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/alittle.js",
+      "keys": [
+        "alittle_autoResign",
+        "alittle_autoProfile",
+        "alittle_shareTask",
+        "alittle_shareCap",
+        "alittle_birthday",
+        "alittle_nickName",
+        "alittle_cronExpr",
+        "alittle_enabled"
+      ],
+      "settings": [
+        {
+          "id": "alittle_autoResign",
+          "name": "自动补签",
+          "val": true,
+          "type": "boolean",
+          "desc": "只消耗本周已有的补签次数，不会下单也不消耗积分"
+        },
+        {
+          "id": "alittle_autoProfile",
+          "name": "资料100积分",
+          "val": true,
+          "type": "boolean",
+          "desc": "资料未完善时按下面填的昵称/生日自动提交"
+        },
+        {
+          "id": "alittle_shareTask",
+          "name": "分享积分任务",
+          "val": true,
+          "type": "boolean",
+          "desc": "每周最多拿到「分享周上限」那么多积分"
+        },
+        {
+          "id": "alittle_shareCap",
+          "name": "分享周上限",
+          "val": 100,
+          "type": "number",
+          "desc": "本周分享积分累加上限，默认 100"
+        },
+        {
+          "id": "alittle_birthday",
+          "name": "生日",
+          "val": "2000-01-01",
+          "type": "text",
+          "desc": "资料任务用，格式 2000-01-01"
+        },
+        {
+          "id": "alittle_nickName",
+          "name": "昵称",
+          "val": "",
+          "type": "text",
+          "desc": "留空则用账号已有昵称，都没有就随机"
+        },
+        {
+          "id": "alittle_cronExpr",
+          "name": "签到时间",
+          "val": "38 8 * * *",
+          "type": "text",
+          "desc": "5 段 cron：分 时 日 月 周（默认每天 8:38）"
+        },
+        {
+          "id": "alittle_enabled",
+          "name": "启用",
+          "val": true,
+          "type": "boolean",
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "id": "lyaxjt0420.bnmdhg",
+      "name": "巴奴毛肚火锅 · 自然农场",
+      "desc": "自然农场每日照料（喂草/清洁/体检/喂水，冷却3小时）· 打开小程序自动抓 CK。注意：仅支持农场，会员每日签到不支持（微信云托管加密通道，Loon暂未找到办法无法复刻，后续找到的话再加）",
+      "author": "lyaxjt0420",
+      "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/bnmdhg.png",
+      "repo": "https://github.com/lyaxjt0420/loon-scripts",
+      "script": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/bnmdhg.js"
+    },
+    {
+      "id": "lyaxjt0420.cmcc_sign",
+      "name": "中国移动签到",
+      "desc": "中国移动「签到有礼」自动签到 + 领奖 · 自动抓 CK，CK 失效时用 App 自动登录模板自助刷新 · 打开 App 或小程序自动抓取",
+      "author": "TG@ZenMoFiShi（原作） | 适配：lyaxjt0420",
+      "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/cmcc_sign.png",
+      "repo": "https://github.com/lyaxjt0420/loon-scripts",
+      "script": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/cmcc_sign.js"
+    },
+    {
+      "id": "lyaxjt0420.fxs",
+      "name": "粉象生活每日任务",
+      "desc": "自动抓登录态 + 象币签到 / 象币任务（看视频、等待类、事件类）+ 天天乐签到 / 奖码任务 / 领奖，可选自动提现；签名服务地址与 Key 可在插件界面改",
+      "author": "Doraemon-6（原作青龙 Python） | 转换适配：lyaxjt0420",
+      "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/fxs.png",
+      "repo": "https://github.com/lyaxjt0420/loon-scripts",
+      "script": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/fxs.js",
+      "keys": [
+        "fxs_config",
+        "fxs_signApiBase",
+        "fxs_signApiKey",
+        "fxs_coinTasks",
+        "fxs_watchVideo",
+        "fxs_watchVideoMax",
+        "fxs_lotteryTasks",
+        "fxs_withdraw",
+        "fxs_cronExpr",
+        "fxs_enabled"
+      ],
+      "settings": [
+        {
+          "id": "fxs_config",
+          "name": "账号(可选，先用抓包)",
+          "val": "",
+          "type": "text",
+          "desc": "留空则用本地抓包。格式 FXS_TOKEN=xx&FXS_H5_TOKEN=xx&FXS_UID=xx&FXS_DID=njia…，多个账号用 @ 分隔"
+        },
+        {
+          "id": "fxs_signApiBase",
+          "name": "签名服务地址",
+          "val": "https://api.tfapi.cn",
+          "type": "text",
+          "desc": "原生/H5 接口都要先拿 sign；上游这个服务冷启动常回 503，脚本会自动重试，也可以换成你自己的签名服务"
+        },
+        {
+          "id": "fxs_signApiKey",
+          "name": "签名服务Key",
+          "val": "",
+          "type": "text",
+          "desc": "签名服务需要 Bearer 鉴权时填，不需要就留空"
+        },
+        {
+          "id": "fxs_coinTasks",
+          "name": "象币任务",
+          "val": true,
+          "type": "boolean",
+          "desc": "含看视频、等待类(最多等 120 秒)、事件上报类任务"
+        },
+        {
+          "id": "fxs_watchVideo",
+          "name": "看视频任务",
+          "val": true,
+          "type": "boolean",
+          "desc": "每次 +20 象币，按服务端剩余次数循环上报"
+        },
+        {
+          "id": "fxs_watchVideoMax",
+          "name": "看视频次数上限",
+          "val": 10,
+          "type": "number",
+          "desc": "最多循环几次（1-10，上游建议不大于 10）"
+        },
+        {
+          "id": "fxs_lotteryTasks",
+          "name": "天天乐奖码任务",
+          "val": true,
+          "type": "boolean",
+          "desc": "只做能自动完成的奖码任务，要手点的会跳过"
+        },
+        {
+          "id": "fxs_withdraw",
+          "name": "自动提现",
+          "val": false,
+          "type": "boolean",
+          "desc": "默认关；打开后会按服务端可提金额真实提交提现（12 推广佣金 / 5 活动奖励）"
+        },
+        {
+          "id": "fxs_cronExpr",
+          "name": "运行时间",
+          "val": "5 8 * * *",
+          "type": "text",
+          "desc": "5 段 cron：分 时 日 月 周（默认每天 8:05）"
+        },
+        {
+          "id": "fxs_enabled",
+          "name": "启用",
+          "val": true,
+          "type": "boolean",
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "id": "lyaxjt0420.kugou",
+      "name": "酷狗概念版",
+      "desc": "签到 + 任务 + 免费领补领 + 抽奖巡检 · 自动抓 CK",
+      "author": "lyaxjt0420",
+      "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/kugou.png",
+      "repo": "https://github.com/lyaxjt0420/loon-scripts",
+      "script": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/kugou.js"
+    },
+    {
+      "id": "lyaxjt0420.midea",
+      "name": "美的服务签到",
+      "desc": "自动抓 CK + 每日 09:10 自动签到（积分）· 打开「美的服务」小程序自动捕获 ucAccessToken",
+      "author": "TG@ZenMoFiShi（原作 QX） | 转换适配：lyaxjt0420",
+      "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/midea.png",
+      "repo": "https://github.com/lyaxjt0420/loon-scripts",
+      "script": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/midea.js"
+    },
+    {
+      "id": "lyaxjt0420.mlnb",
+      "name": "茉莉奶白签到",
+      "desc": "自动抓登录态 + 每日 08:25 / 12:25 / 20:25 自动签到，天数阶梯奖励自动核对，活动 ID 按月自动获取",
+      "author": "TG@ZenMoFiShi（原作 QX） | 转换适配：lyaxjt0420",
+      "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/mlnb.png",
+      "repo": "https://github.com/lyaxjt0420/loon-scripts",
+      "script": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/mlnb.js"
+    },
+    {
+      "id": "lyaxjt0420.oil_price",
+      "name": "今日油价",
+      "desc": "每日推送指定地区油价与调价倒计时（省份 / 展示城市 / 日志详细程度 / 推送时间 均可在插件参数里改）",
+      "author": "lyaxjt0420",
+      "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/oil_price.png",
+      "repo": "https://github.com/lyaxjt0420/loon-scripts",
+      "script": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/oil_price.js",
+      "keys": [
+        "oil_price_province",
+        "oil_price_city",
+        "oil_price_level",
+        "oil_price_cronExpr",
+        "oil_price_enabled"
+      ],
+      "settings": [
+        {
+          "id": "oil_price_province",
+          "name": "地区",
+          "val": "陕西",
+          "type": "text",
+          "desc": "选择要查询的省份（直辖市选同名项）；可选：陕西 / 北京 / 上海 / 天津 / 重庆 / 河北 / 山西 / 内蒙古 / 辽宁 / 吉林 / 黑龙江 / 江苏 / 浙江 / 安徽 / 福建 / 江西 / 山东 / 河南 / 湖北 / 湖南 / 广东 / 广西 / 海南 / 四川 / 贵州 / 云南 / 西藏 / 甘肃 / 青海 / 宁夏 / 新疆"
+        },
+        {
+          "id": "oil_price_city",
+          "name": "展示城市",
+          "val": "自动",
+          "type": "text",
+          "desc": "\"自动\"=用该省默认城市（如陕西→西安、广东→广州），也可自己填，仅影响通知标题与文案，不改数据口径"
+        },
+        {
+          "id": "oil_price_level",
+          "name": "日志详细程度",
+          "val": "标准",
+          "type": "text",
+          "desc": "标准=分段日志+正文预览；简洁=只打关键行；详细=额外打印 URL/耗时/原始字段；静默=只推通知不打印日志；可选：标准 / 简洁 / 详细 / 静默"
+        },
+        {
+          "id": "oil_price_cronExpr",
+          "name": "推送时间",
+          "val": "0 8 * * *",
+          "type": "text",
+          "desc": "5 段 cron：分 时 日 月 周（默认每天 8:00）"
+        },
+        {
+          "id": "oil_price_enabled",
+          "name": "启用",
+          "val": true,
+          "type": "boolean",
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "id": "lyaxjt0420.pdddk",
+      "name": "拼多多百亿补贴打卡",
+      "desc": "自动抓 CK + 每日自动打卡（积分）· 打开拼多多自动捕获 PDDAccessToken / anti-token",
+      "author": "TG@ZenmoFiShi（原作 QX） | 转换适配：lyaxjt0420",
+      "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/pdddk.png",
+      "repo": "https://github.com/lyaxjt0420/loon-scripts",
+      "script": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/pdddk.js"
+    },
+    {
+      "id": "lyaxjt0420.shangou",
+      "name": "淘宝闪购",
+      "desc": "免单签到 + 抽免单 + 幸运星 + 任务领奖 · 自动抓 CK",
+      "author": "lyaxjt0420",
+      "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/shangou.png",
+      "repo": "https://github.com/lyaxjt0420/loon-scripts",
+      "script": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/shangou.js"
+    },
+    {
+      "id": "lyaxjt0420.t3",
+      "name": "T3打车签到",
+      "desc": "自动抓 CK + 每日 09:18 自动签到并完成福气任务（领任务 / 完成任务 / 领奖 / 领待到账福气）",
+      "author": "TG@ZenMoFiShi（原作 QX） | 转换适配：lyaxjt0420",
+      "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/t3.png",
+      "repo": "https://github.com/lyaxjt0420/loon-scripts",
+      "script": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/t3.js"
+    },
+    {
+      "id": "lyaxjt0420.tangdaren",
+      "name": "汤小嘟养成记",
+      "desc": "每日四项互动 + 分享 + 满级留养 + 空栏开盲盒 · 自动抓 wid/token",
+      "author": "lyaxjt0420",
+      "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/tangdaren.png",
+      "repo": "https://github.com/lyaxjt0420/loon-scripts",
+      "script": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/tangdaren.js"
+    },
+    {
+      "id": "lyaxjt0420.taojinbi",
+      "name": "淘宝淘金币",
+      "desc": "淘金币每日签到 + 逛商品/浏览任务 + 自动领奖，浏览器抓不到 _m_h5_tk 时用探针自动换取 · 打开淘宝自动抓 cookie",
+      "author": "weiyongling（原作） | 适配：lyaxjt0420",
+      "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/taojinbi.png",
+      "repo": "https://github.com/lyaxjt0420/loon-scripts",
+      "script": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/taojinbi.js"
+    },
+    {
+      "id": "lyaxjt0420.teld",
+      "name": "特来电签到",
+      "desc": "自动抓 CK + 每日 08:25 自动签到（只签小程序里已开始打卡的奖品），登录令牌到期自动刷新",
+      "author": "TG@ZenMoFiShi（原作 QX） | 转换适配：lyaxjt0420",
+      "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/teld.png",
+      "repo": "https://github.com/lyaxjt0420/loon-scripts",
+      "script": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/teld.js"
+    },
+    {
+      "id": "lyaxjt0420.wetalk",
+      "name": "WeTalk 签到与视频奖励",
+      "desc": "自动抓 CK（多账号）+ 每日 08:55 自动签到并领 5 次视频奖励 · 打开「我的」页自动捕获",
+      "author": "TG@ZenMoFiShi（原作 QX） | 转换适配：lyaxjt0420",
+      "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/wetalk.png",
+      "repo": "https://github.com/lyaxjt0420/loon-scripts",
+      "script": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/wetalk.js"
+    },
+    {
+      "id": "lyaxjt0420.xxcd",
+      "name": "星星充电",
+      "desc": "星积分签到 + 充电奖励 + 新客任务 + 用户任务领取 · 打开小程序自动抓 CK",
+      "author": "lyaxjt0420",
+      "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/xxcd.png",
+      "repo": "https://github.com/lyaxjt0420/loon-scripts",
+      "script": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/xxcd.js"
+    },
+    {
+      "id": "lyaxjt0420.yixingshudao",
+      "name": "易行蜀道",
+      "desc": "易行蜀道每日签到（积分/连续天数/余额）· 打开小程序自动抓 Authorization Token",
+      "author": "Doraemon-6（原作） | 适配：lyaxjt0420",
+      "icon": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/icons/yixingshudao.png",
+      "repo": "https://github.com/lyaxjt0420/loon-scripts",
+      "script": "https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/yixingshudao.js"
+    }
+  ]
+}

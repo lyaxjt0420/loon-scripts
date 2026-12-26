@@ -2,9 +2,6 @@
 #!desc = 免单签到 + 抽免单 + 幸运星 + 任务领奖 · 自动抓 CK
 #!author = lyaxjt0420
 #!homepage = https://github.com/lyaxjt0420/loon-scripts
-#!system = iOS,iPadOS
-#!loon_version = 3.5.1(983)
-#!date = 2026-12-11
 #!tag = 签到,闪购
 #!type = normal
 

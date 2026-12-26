@@ -2,18 +2,9 @@
 ------------------------------------------
 @Author: Xhy333
 @Name: 汤小嘟养成记 · CK 抓取（Loon）
-@Adapt: lyaxjt0420（QX → Loon）
+@Adapt: lyaxjt0420
 @Source: https://raw.githubusercontent.com/Xhy333/QuantumultX/refs/heads/main/ZDH/Tangdaren.js
-@Date: 2026.12.19
-------------------------------------------
-作用：从小程序 /h5/ 接口里取 wid + token，写进 Loon 持久化，供 tangdaren.js 定时任务读取。
-  · 请求分支：从 URL / Referer / body / x-wid 头里找 wid，配合 token 头入库
-  · 响应分支：从返回 JSON 里找 wid 与 token（登录接口最稳）
-  · 认不出 wid 但拿到了 token，就先按 token 模式存起来，下次抓到 wid 会自动补全
-共用存储：
-  QH_TDR            → 账号列表，wid 用 & 分隔，token 模式写成 #token
-  QH_TDR_CK_<wid>   → 单账号明细 {wid, token, savedAt}
-  QH_TDR_DEBUG      → 填 true 打开调试日志
+
 ------------------------------------------
 */
 

@@ -3,17 +3,7 @@
  * 原作：TG@ZenMoFiShi（ZenmoFeiShi/Qx 的 cmcc_sign.js v1.0.1）
  * 原链接：https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/cmcc_sign.js
  * 适配：lyaxjt0420
- * 主页：https://github.com/lyaxjt0420/loon-scripts
- *
- * QX → Loon 改动：
- *   $prefs.valueForKey / setValueForKey  → $persistentStore.read / write
- *   $task.fetch                          → $httpClient（cmccFetch 包装，返回 statusCode/headers/body）
- *   $notify                              → $notification.post
- *   [rewrite_local] 3 类 6 条            → [Script] http-request / http-response
- *   [task_local]                         → cron
- *
- * 依赖：wx.10086.cn、client.app.coc.10086.cn 必须加入 MITM 并信任证书
- * 加密：请求体/响应体用 AES-CBC 自实现（内置 CM_AES），无需 WebCrypto
+
  */
 
 function cmHex(s) {

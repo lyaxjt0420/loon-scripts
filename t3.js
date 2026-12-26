@@ -2,10 +2,6 @@
 /*
 @Name：T3打车签到与福气任务（自动获取CK/自动签到/自动领取与完成任务/自动刷新CK）· Loon 版
 @Author：TG@ZenMoFiShi（原作 QX） | 转换适配：lyaxjt0420
-@Version：1.0.0 (Loon)
-@Desc：$prefs → $persistentStore、$task.fetch → $httpClient（Promise 包装）、$notify → $notification.post；
-       [rewrite_local] 拆成 [Script] http-request / http-response，[task_local] 换成 [Script] cron（require-devices 已去掉，Loon 不支持）
-       Loon 插件：https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/t3.plugin
 @Notes：首次使用需在微信打开「T3打车」小程序进入「省钱中心」页一次以抓取 CK
 */
 

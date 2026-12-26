@@ -1,10 +1,6 @@
 #!name = T3打车签到
 #!desc = 自动抓 CK + 每日 09:18 自动签到并完成福气任务（领任务 / 完成任务 / 领奖 / 领待到账福气）
 #!author = TG@ZenMoFiShi（原作 QX） | 转换适配：lyaxjt0420
-#!homepage = https://github.com/lyaxjt0420/loon-scripts
-#!system = iOS,iPadOS
-#!loon_version = 3.5.3(1014)
-#!date = 2026-12-23
 #!tag = 签到,T3打车,福气
 #!type = normal
 

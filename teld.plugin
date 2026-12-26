@@ -1,10 +1,6 @@
 #!name = 特来电签到
 #!desc = 自动抓 CK + 每日 08:25 自动签到（只签小程序里已开始打卡的奖品），登录令牌到期自动刷新
-#!author = TG@ZenMoFiShi（原作 QX） | 转换适配：lyaxjt0420
-#!homepage = https://github.com/lyaxjt0420/loon-scripts
-#!system = iOS,iPadOS
-#!loon_version = 3.5.3(1014)
-#!date = 2026-12-24
+#!author = TG@ZenMoFiShi（原作 QX） 
 #!tag = 签到,特来电,充电
 #!type = normal
 

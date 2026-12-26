@@ -1,10 +1,6 @@
 #!name = WeTalk 签到与视频奖励
 #!desc = 自动抓 CK（多账号）+ 每日 08:55 自动签到并领 5 次视频奖励 · 打开「我的」页自动捕获
-#!author = TG@ZenMoFiShi（原作 QX） | 转换适配：lyaxjt0420
-#!homepage = https://github.com/lyaxjt0420/loon-scripts
-#!system = iOS,iPadOS
-#!loon_version = 3.5.3(1014)
-#!date = 2026-12-23
+#!author = TG@ZenMoFiShi（原作 QX） 
 #!tag = 签到,WeTalk,视频奖励
 #!type = normal
 

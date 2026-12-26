@@ -1,21 +1,5 @@
 /*
  * 易行蜀道 · 每日签到 —— Loon 版
- * 原作：Doraemon-6/Doraemon-ql yixingshudao.py
- * 原链接：https://github.com/Doraemon-6/Doraemon-ql/blob/main/yixingshudao.py
- * 适配：lyaxjt0420
- * 主页：https://github.com/lyaxjt0420/loon-scripts
- *
- * 接口（主机 sdjtsjf.shudaodsj.com，微信小程序，appid=wxae3aa873b2dfd3b9）：
- *   用户资料  GET  /api/app/appuser/info
- *   签到概览  GET  /api/benefit/check-in/user/overview
- *   提交签到  POST /api/benefit/check-in/user/submit   body={}
- *   当前积分  GET  /api/benefit/user-points/current
- *
- * 持久化键：SDJTSJF_TOKEN —— 由 yixingshudaoCK.js 自动抓取，多账号用 @ 分隔
- * 可选键：  SDJ_DELAY_MIN / SDJ_DELAY_MAX（账号间隔秒，默认 8~25）/ SDJ_TIMEOUT（毫秒，默认 20000）
- *
- * 注意：请求头字段必须是 ASCII 半角连字符（TENANT-ID / CLIENT-TOC / hwup-version），
- *       误写成排版用的软连字符 U+2011 会让请求发不出去，日志表现为 HTTP 0。
  */
 
 const YX_NAME = "易行蜀道签到";

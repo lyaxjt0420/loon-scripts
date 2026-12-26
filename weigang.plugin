@@ -1,0 +1,33 @@
+#!name = 卫岗牛奶签到
+#!desc = 卫岗牛奶微信小程序每日签到：抓登录态（uic passport / h5）→ login_ticket 滚续 30 天 → hasLogin 校验 → 提交签到 → 连签档位与本月已签、积分核对。日志档位与定时可在插件参数里改。
+#!author = lyaxjt0420
+#!homepage = https://github.com/lyaxjt0420/loon-scripts
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-27
+#!tag = 签到,卫岗牛奶,有赞
+#!type = normal
+
+[Argument]
+
+level = select,"标准","简洁","详细","静默",type=string,tag=日志详细程度,desc=标准=分段+关键结论；简洁=只打关键行；详细=额外打印每个请求的 URL 与耗时；静默=只推通知
+
+refreshCk = switch,true,type=boolean,tag=自动续期,desc=开=每次先走 get-webview-ticket 滚续会话再校验；关=只用现有凭证直接校验 hasLogin（更省请求）
+
+cronExpr = input,"12 8 * * *",type=string,tag=定时,desc=5 段 cron：分 时 日 月 周（默认每天 8:12，与原脚本一致）
+
+enabled = switch,true,type=boolean,tag=启用
+
+[Script]
+
+http-request ^https://uic\.youzan\.com/passport/ requires-body=true script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/weigang.js, timeout=20, tag="卫岗抓CK(请求)", enabled=true
+
+http-response ^https://uic\.youzan\.com/passport/general/auth\.json requires-body=true script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/weigang.js, timeout=20, tag="卫岗抓CK(登录响应)", enabled=true
+
+http-request ^https://h5\.youzan\.com/ script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/weigang.js, timeout=20, tag="卫岗抓CK(H5)", enabled=true
+
+cron ${cronExpr} then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/weigang.js", {${level}, ${refreshCk}}) with enable=${enabled}, timeout=120, tag="卫岗牛奶签到"
+
+[MITM]
+
+hostname = uic.youzan.com, h5.youzan.com

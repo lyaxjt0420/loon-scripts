@@ -1,10 +1,5 @@
 #!name = 汤小嘟养成记
 #!desc = 每日四项互动 + 分享 + 满级留养 + 空栏开盲盒 · 自动抓 wid/token
-#!author = lyaxjt0420
-#!homepage = https://github.com/lyaxjt0420/loon-scripts
-#!system = iOS,iPadOS
-#!loon_version = 3.5.3(1014)
-#!date = 2026-12-19
 #!tag = 签到,养宠
 #!type = normal
 

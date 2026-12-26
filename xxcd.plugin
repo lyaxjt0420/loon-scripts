@@ -1,10 +1,5 @@
 #!name = 星星充电
 #!desc = 星积分签到 + 充电奖励 + 新客任务 + 用户任务领取 · 打开小程序自动抓 CK
-#!author = lyaxjt0420
-#!homepage = https://github.com/lyaxjt0420/loon-scripts
-#!system = iOS,iPadOS
-#!loon_version = 3.5.3
-#!date = 2026-12-16
 #!tag = 签到,充电
 #!type = normal
 

@@ -1,10 +1,6 @@
 #!name = 淘宝淘金币
 #!desc = 淘金币每日签到 + 逛商品/浏览任务 + 自动领奖，浏览器抓不到 _m_h5_tk 时用探针自动换取 · 打开淘宝自动抓 cookie
-#!author = weiyongling（原作） | 适配：lyaxjt0420
-#!homepage = https://github.com/lyaxjt0420/loon-scripts
-#!system = iOS,iPadOS
-#!loon_version = 3.5.3
-#!date = 2026-12-17
+#!author = weiyongling（原作）
 #!tag = 签到,淘金币
 #!type = normal
 

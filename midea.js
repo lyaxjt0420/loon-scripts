@@ -2,10 +2,7 @@
 /*
 @Name：美的服务签到（自动获取与刷新 CK）
 @Author：TG@ZenMoFiShi
-@Version：1.0.2 (Loon 版 · 已同步上游 2026-12-22 修订)
-@Note：由 Quantumult X 版转换（原版：https://github.com/ZenmoFeiShi/Qx/blob/main/midea.js）
-       原版 rewrite_local → Loon [Script]；task_local → Loon cron；require-devices 已去除
-       1.0.2：日志分级（步骤/成功/警告/错误）、耗时统计、CK 脱敏、状态值语义化，成功时不再打印整段 body
+@Version：1.0.2 Loon版
 
 ==================== Loon 配置 ====================
 [Script]

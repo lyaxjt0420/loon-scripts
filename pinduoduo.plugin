@@ -1,0 +1,46 @@
+#!name = 拼多多净化（底栏 / 弹窗 / 横幅）
+#!desc = 打开拼多多时清理界面：首页 hub 底栏只保留「首页 / 聊天 / 我的」，清空活动弹窗列表，首页横幅置 valid_data=false；同时拦截 titan 埋点域名与 16 个广告 IP。只改接口响应体，不碰账号与订单数据。
+#!author = 怎么肥事（原作 QX）｜转换适配：lyaxjt0420
+#!homepage = https://github.com/lyaxjt0420/loon-scripts
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-28
+#!tag = 去广告,拼多多
+#!type = normal
+
+[Argument]
+
+level = select,"标准","简洁","详细",type=string,tag=日志详细程度,desc=标准=只打改动行；简洁=完全静默只改响应；详细=额外打印命中接口与响应字节数（排查用）
+
+[Rule]
+
+DOMAIN-SUFFIX,titan.pinduoduo.com,REJECT
+DOMAIN-SUFFIX,titan-mt.pinduoduo.com,REJECT
+IP-CIDR,81.69.105.47/32,REJECT,no-resolve
+IP-CIDR,81.69.104.17/32,REJECT,no-resolve
+IP-CIDR,81.69.104.33/32,REJECT,no-resolve
+IP-CIDR,81.69.204.21/32,REJECT,no-resolve
+IP-CIDR,81.69.105.56/32,REJECT,no-resolve
+IP-CIDR,81.69.116.33/32,REJECT,no-resolve
+IP-CIDR,49.235.102.145/32,REJECT,no-resolve
+IP-CIDR,49.235.102.190/32,REJECT,no-resolve
+IP-CIDR,49.235.102.235/32,REJECT,no-resolve
+IP-CIDR,111.231.130.223/32,REJECT,no-resolve
+IP-CIDR,212.129.232.162/32,REJECT,no-resolve
+IP-CIDR,111.231.95.17/32,REJECT,no-resolve
+IP-CIDR,183.194.214.14/32,REJECT,no-resolve
+IP-CIDR,183.194.214.20/32,REJECT,no-resolve
+IP-CIDR,183.194.214.21/32,REJECT,no-resolve
+IP-CIDR,117.185.244.145/32,REJECT,no-resolve
+
+[Script]
+
+http-response ^https://api\.pinduoduo\.com/api/alexa/homepage/hub(/refresh)?\? requires-body=true script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/pinduoduo.js, argument=${level}, timeout=20, tag="拼多多净化·底栏", enabled=true
+
+http-response ^https://api\.pinduoduo\.com/api/(aquarius|flow)/hungary/(window/)?global/ requires-body=true script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/pinduoduo.js, argument=${level}, timeout=20, tag="拼多多净化·弹窗", enabled=true
+
+http-response ^https://api\.pinduoduo\.com/api/growth/nagato/app/index/gather requires-body=true script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/pinduoduo.js, argument=${level}, timeout=20, tag="拼多多净化·横幅", enabled=true
+
+[MITM]
+
+hostname = api.pinduoduo.com

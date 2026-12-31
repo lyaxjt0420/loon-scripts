@@ -1,0 +1,29 @@
+#!name = 高德地图签到
+#!desc = 高德地图 App 打车福利中心每日签到领里程 + 会员成长值签到。抓一次登录态后，定时自动签到、领成长值，通知带连签天数与里程余额。活动已换新期（【2026】福利中心签到活动），签到接口同步改为 car-place/activity/daily_sign/do_sign；活动再次换期时日志会直接打印接口返回的真实 actID/playID，方便下次更新。定时与日志档位可在插件参数里改。
+#!author = MaYIHEI（原作 paperclip） | Loon 适配：lyaxjt0420
+#!homepage = https://github.com/lyaxjt0420/loon-scripts
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2027-01-01
+#!tag = 签到,高德地图,里程
+#!type = normal
+
+[Argument]
+
+level = select,"标准","简洁","详细","静默",type=string,tag=日志详细程度,desc=标准=分段+关键结论；简洁=只打关键行；详细=额外打印接口原始响应（等价开 BoxJS amap_debug）；静默=只推通知
+
+cronExpr = input,"10 9 * * *",type=string,tag=定时,desc=5 段 cron：分 时 日 月 周（默认每天 9:10，与原脚本一致）
+
+enabled = switch,true,type=boolean,tag=启用
+
+[Script]
+
+http-response ^https://m5(-zb)?\.amap\.com/ws/yuece/openapi/activity/current/query requires-body=true script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/amap.js, timeout=20, tag="高德抓CK(响应)", enabled=true
+
+http-request ^https://m5(-zb)?\.amap\.com/ws/(vip/marketing-center/member-card|user/mileage/signin/calendar|member/growth-value/auto/receive) requires-body=true script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/amap.js, timeout=20, tag="高德抓CK(请求)", enabled=true
+
+cron ${cronExpr} then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/amap.js", {${level}}) with enable=${enabled}, timeout=90, tag="高德地图签到"
+
+[MITM]
+
+hostname = %APPEND% m5.amap.com, m5-zb.amap.com

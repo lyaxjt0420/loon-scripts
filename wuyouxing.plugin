@@ -1,0 +1,45 @@
+#!name = 无忧行签到与每日任务
+#!desc = 无忧行 App 每日签到、浏览/点赞/评论任务，自动领取待领奖励并核对无忧币余额。在插件里填登录手机号 + 密码即可直接用账号密码登录，不用先抓包；也能打开 App「我的」或任务中心一次自动抓 CK。参数、定时、日志档位都在插件界面改。
+#!author = TG@ZenMoFiShi（原作 QX） | 转换适配：lyaxjt0420
+#!homepage = https://github.com/lyaxjt0420/loon-scripts
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2027-01-01
+#!tag = 签到,无忧行,出行
+#!type = normal
+
+[Argument]
+
+level = select,"标准","简洁","详细","静默",type=string,tag=日志详细程度,desc=标准=分段+关键结论；简洁=只打关键行；详细=额外打印接口细节；静默=只推通知
+
+login = input,"",type=string,tag=登录手机号,desc=无忧行登录手机号。填好它和密码就能直接登录，不必先打开 App 抓 CK
+
+pwd = input,"",type=string,tag=登录密码,desc=填明文密码即可，脚本只保存加盐 MD5 在本机；输入框回显为明文，请自行注意
+
+refresh = input,"1",type=string,tag=满5天自动重登,desc=1=开启（CK 超过 5 天用密码换新），0=关闭
+
+scope = input,"daily",type=string,tag=任务范围,desc=daily=每日任务（默认）；weal=福利任务；special=推荐任务；可逗号组合如 daily,weal
+
+version = input,"898",type=string,tag=任务接口版本,desc=默认 898，一般不用改
+
+maxPraise = input,"3",type=string,tag=每日点赞上限,desc=1-10，默认 3
+
+comment = input,"1",type=string,tag=评论任务,desc=1=开启，0=关闭
+
+comments = input,"",type=string,tag=自定义评论池,desc=用 | 分隔多条，留空用内置 5 条
+
+cronExpr = input,"37 7 * * *",type=string,tag=定时,desc=5 段 cron：分 时 日 月 周（默认每天 7:37，与原脚本一致）
+
+enabled = switch,true,type=boolean,tag=启用
+
+[Script]
+
+http-request ^https://app3?\.jegotrip\.com\.cn/api/userCenter/v3/signIn requires-body=true script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/wuyouxing.js, timeout=20, tag="无忧行抓密码", enabled=true
+
+http-request ^https://app3?\.jegotrip\.com\.cn/ script-path=https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/wuyouxing.js, timeout=20, tag="无忧行抓CK", enabled=true
+
+cron ${cronExpr} then script("https://raw.githubusercontent.com/lyaxjt0420/loon-scripts/main/wuyouxing.js", {${level}, login:"${login}", pwd:"${pwd}", refresh:"${refresh}", scope:"${scope}", version:"${version}", maxPraise:"${maxPraise}", comment:"${comment}", comments:"${comments}"}) with enable=${enabled}, timeout=180, tag="无忧行签到"
+
+[MITM]
+
+hostname = app.jegotrip.com.cn, app3.jegotrip.com.cn
